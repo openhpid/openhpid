@@ -36,21 +36,23 @@ first draft's principle "silkscreen holds production identity" fails on that.
 ## Design identity
 
 What it has to pin down: one commit of one repo, and which board in that repo
-(a repo can hold several). Candidate fields:
+(a repo can hold several). Fields:
 
-- **Namespace:** who issued the ID (e.g. `feast`). Needed once more than one
-  project uses the scheme.
-- **Product:** the board, unique within the namespace (e.g. `rlay` for
-  Slice_RLAY).
+- **Repo:** the forge path, owner and repository (`feastorg/Slice_RLAY`).
+  This is the namespace and the product: no registry allocates names, and the
+  printed text leads to the repo with no OpenHPID service at all. A renamed
+  repo relies on the forge's redirect. A registry can be added if a project
+  off GitHub joins.
+- **Board:** only when a repo holds more than one board.
 - **Revision:** the hardware revision people talk about (FEAST: generation
   and board rev).
 - **Commit:** the source commit. Printed short; the resolver holds the full
-  SHA, and CI lengthens the short form if it would collide within the product,
+  SHA, and CI lengthens the short form if it would collide within the repo,
   as `git` does for abbreviations.
 
-The human-readable block on the board (e.g. `feast/rlay G3-A 3f9c2e1`) must be
-enough to find the design with no resolver: namespace and product map to a
-repo through a public registry file, and the commit is searchable there.
+The text block on the board (e.g. `feastorg/Slice_RLAY G3 3f9c2e1`) must be
+enough to find the design with no resolver: the repo path is in it, and the
+commit can be looked up there.
 
 ### Stamping
 
@@ -104,16 +106,20 @@ ID can extend what FEAST boards print today rather than add a second block.
 ## Resolution
 
 Following IEC 61406, the identifier on the board is itself a URL, carried in a
-QR code or Data Matrix. Scanning it opens a page; typing the human block into
+QR code or Data Matrix. Scanning it opens a page; typing the text block into
 the resolver does the same.
 
+- **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed
+  links use a subdomain such as `id.openhpid.org`. Every printed board depends
+  on the domain being renewed.
 - **Static resolver.** One page per design ID plus a JSON manifest, generated
-  by CI and served from GitHub Pages. No database, no server code.
+  by CI and served from GitHub Pages under that host. No database, no server
+  code.
 - **Manifest.** For each design ID: repo URL, full SHA, product, revision,
   links to the release's fabrication outputs, BOM and docs. bread-infra already
   deploys these to `feastorg.github.io/hardware/<repo>/`.
-- **Link rot.** The URL's host is the weak point. The human block and the
-  public registry are the fallback that does not depend on it.
+- **Link rot.** The URL's host is the weak point. The text block, which names
+  the repo, is the fallback that does not depend on it.
 
 ## Alignment with IEC 61406 (from public previews)
 
@@ -158,15 +164,14 @@ before deciding whether to buy the standard.
   page does not say the code can hold a URL or that a list of issued serials
   is provided. PCBWay offers serial numbers too.
 
-## Open questions
+## Decisions, 2026-12-10
 
-1. Host: a project domain (`openhpid.org`; registration not checked) or a
-   `github.io` address. A domain can outlive a hosting move; a `github.io`
-   address costs nothing and cannot lapse while the org exists.
-2. Namespace registry: a file in this repo that projects add to by PR, or
-   something lighter.
-3. Whether the QR code is on the board in v1 at all, or only the human block.
-   The design-level QR is identical on every board, so it is silkscreen and
-   cheap, but it needs about 10 mm square.
-4. Licence: CC BY 4.0 for the spec and a permissive licence for tooling,
-   replacing the GPL-3.0 now on the repo.
+1. **Host:** `openhpid.org`, with printed links on a subdomain such as
+   `id.openhpid.org`.
+2. **Naming:** the forge path (`owner/repo`), with no registry.
+3. **QR code:** v1 stamps the text block only. The QR code, an IEC 61406-2
+   type-level link with the bevelled frame, follows once the resolver serves
+   pages, so no board carries a link that leads nowhere. It is the same on
+   every board, so it can be silkscreen; it needs about 8 to 10 mm square.
+4. **Licence:** CC BY 4.0 for the spec text, MIT for tooling, replacing the
+   GPL-3.0 now on the repo.
