@@ -41,10 +41,9 @@ What it has to pin down: one commit of one repo, and which board in that repo
 (a repo can hold several). Fields:
 
 - **Repo:** the forge path, owner and repository (`feastorg/Slice_RLAY`).
-  This is the namespace and the product: no registry allocates names. A path
-  with no host means github.com; a repo on another forge prefixes its host
-  (`codeberg.org/owner/repo`). A renamed repo relies on the forge's redirect
-  (see open questions).
+  The repo names the project and the board; no registry allocates names. How
+  a repo off GitHub is written is open (see open questions), as is what
+  happens when a repo is renamed.
 - **Board:** only when a repo holds more than one board.
 - **Revision:** the hardware revision people talk about (FEAST: generation
   and board rev).
@@ -63,7 +62,7 @@ build sets it. bread-infra's KiBot templates set no text variables today
 (`templates/config.kibot.2layer.yaml` has only `erc` and `drc` preflights), so
 this is new work there.
 
-Prototype, 2026-12-10, on a throwaway clone of Slice_RLAY at `3049e3c`, in
+Prototype, 2026-12-10, on a separate clone of Slice_RLAY at `3049e3c`, in
 `ghcr.io/inti-cmnb/kicad10_auto:1.9.0-5_k10.0.4_d13.2`. That is the image
 bread-infra's ERC and DRC jobs use; its Fab job, which runs `pcb_fab`, uses
 `kicad10_auto_full:1.9.0-5_k10.0.4_d13.2_b4.2.4LTS`, which was not tried. The
@@ -86,14 +85,14 @@ Round 1:
 
 Round 2, through the board's own `make pcb_fab` (`jlc_align.py` from
 bread-infra `v1.15.3` writes the panel run's config). The stamp command became
-`git describe --always --abbrev=7 --dirty=+dirty`, and two local commits were
-added to the clone (`ba8f799`, not on GitHub).
+`git describe --always --abbrev=7 --dirty=+dirty`. The stamp changes were
+committed in the clone only, so `9b5e85a` and `ba8f799` are not on GitHub.
 
 - A first attempt skipped ERC and DRC with an extra `-s erc,drc`. It stamped
   `9b5e85a` on its first run and `9b5e85a+dirty` on its second, because the
   first run's `.kicad_pro` edit was still in the tree. `pcb_fab` exited 2 on
-  both: the extra `-s` clashed with the panel run's own `-s all`, and the
-  board name was unset.
+  both, because the extra `-s` clashed with the panel run's own `-s all`.
+  The board name was also unset, which only changed the output file names.
 - With ERC and DRC removed from the config and `BOARD=Slice_RLAY`: `pcb_fab`
   exit 0 on two runs, all seven JLC files written, stamp
   `feast/rlay G3 ba8f799` in the panel board both times. Between runs
@@ -133,8 +132,9 @@ resolver.
   code.
 - **Manifest.** For each design ID: repo URL, full SHA, product, revision,
   links to that commit's fabrication outputs, BOM and docs. bread-infra
-  deploys outputs to `feastorg.github.io/hardware/<repo>/`, but only the
-  latest push, so older commits' outputs need a home of their own.
+  deploys a board's KiBot and JLC outputs to its own Pages site
+  (`feastorg.github.io/<repo>/kibot/`), but only for the latest push, so older
+  commits' outputs need a home of their own.
 - **Link rot.** The URL's host is the weak point. The text block, which names
   the repo, is the fallback that does not depend on it.
 
@@ -186,8 +186,7 @@ before deciding whether to buy the standard.
 
 1. **Host:** `openhpid.org`, with printed links on a subdomain such as
    `id.openhpid.org`.
-2. **Naming:** the forge path (`owner/repo`, host prefixed off GitHub), with
-   no registry.
+2. **Naming:** the forge path (`owner/repo`), with no registry.
 3. **QR code:** v1 stamps the text block only. The QR code, an IEC 61406-2
    type-level link with the bevelled frame, follows once the resolver serves
    pages, so no board carries a link that leads nowhere. It is the same on
@@ -220,6 +219,10 @@ before deciding whether to buy the standard.
 7. **Whose manifests.** With no registry, how does another project's design
    ID reach `id.openhpid.org`: by PR to this org, or a per-project resolver
    the text block points to?
-8. **Old outputs.** bread-infra's Pages hold only the latest outputs. Where do
+8. **Repos off GitHub.** A bare `owner/repo` assumes github.com. Options:
+   prefix the host for other forges (`codeberg.org/owner/repo`), or always
+   print it. Either way the format must allow nested groups (GitLab's
+   `group/sub/repo`).
+9. **Old outputs.** bread-infra's Pages hold only the latest outputs. Where do
    a printed commit's Gerbers and BOM live: release assets per tag, or a kept
    archive?
