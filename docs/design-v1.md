@@ -77,9 +77,25 @@ Prototype, 2026-12-10, on a throwaway clone of Slice_RLAY at `3049e3c`, in
   (`gr_text "feast/rlay G3 3049e3c"`) and copied the variable into the panel
   project.
 
-Not yet checked: the Gerbers themselves (only `pcbdraw` renders were looked
-at), the panel run's real config (`jlc_align.py` generates it), and how to mark
-a build from a dirty tree, given that KiBot itself edits the `.kicad_pro`.
+Second round, same clone and image, through the board's own
+`make pcb_fab BOARD=Slice_RLAY` (`jlc_align.py` from bread-infra `v1.15.3`
+writes the panel run's config). The stamp was added to the board's
+`config.kibot.yaml`; ERC and DRC were removed from it for the scratch run
+because they need the libraries CI checks out.
+
+- `pcb_fab`: exit 0, all seven JLC files written, stamp
+  `feast/rlay G3 ba8f799` in the panel board.
+- Gerbers: `gerberdiff geomdiff` of the JLC zip against an unstamped baseline
+  (same commit, same steps): 1 of 13 layers changed, `panel-F_Silkscreen`,
+  214 objects added, none removed or moved. `gerberdiff render` of that layer
+  shows the text.
+- Dirty tree: stamped with `git describe --always --abbrev=7 --dirty=+dirty`,
+  a second run on an untouched tree printed `ba8f799+dirty`, because the
+  first run's own `.kicad_pro` edit was still there. KiBot's
+  `.kicad_pro-bak` equals the file before the run; moving it back after each
+  run left `git status` clean, and the next run printed `ba8f799` again.
+  So the build step must restore the project file after KiBot (or CI must
+  run from a fresh checkout, which it does).
 
 The board already carries a hand-written revision block
 (`BREAD Slice / 4-Channel Relay / SLC_RLAY / G3 r1 11-2026`), so the design
