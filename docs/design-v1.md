@@ -1,6 +1,6 @@
 # OpenHPID v1: design notes
 
-Status: working draft, 2026-12-10. Supersedes the token design in
+Status: working draft, 2026-12-11. Supersedes the token design in
 `spec-notes.md`, which stays as the record of the first idea.
 
 ## Goal
@@ -43,25 +43,29 @@ What it has to pin down: one commit of one repo, and which board in that repo
 - **Repo:** the full forge path, host included
   (`github.com/feastorg/Slice_RLAY`, `codeberg.org/owner/repo`,
   `gitlab.com/group/sub/repo`). No forge is the default and no registry
-  allocates names. Renames are covered in the rules below.
-- **Board:** only when a repo holds more than one board.
+  allocates names. Renames are covered under Resolution.
+- **Board:** only when a repo holds more than one board; then it is part of
+  the stamp and of the resolver path.
 - **Revision:** the hardware revision people talk about (FEAST: generation
   and board rev).
-- **Commit:** the source commit, printed short; the resolver holds the full
-  SHA.
+- **Commit:** the source commit, printed short; the full SHA is in the
+  project's manifest.
 
-The text block on the board (e.g. `github.com/feastorg/Slice_RLAY G3 r1 3f9c2e1`)
+The text block on the board (e.g. `github.com/feastorg/Slice_RLAY G3 r1 3049e3c`)
 must be enough to find the design with no resolver: the repo path is in it,
 and the commit can be looked up there. Because a git commit SHA is the same in
 every copy of a repo, the full SHA also finds the source in any mirror or
-archive, such as Software Heritage, which names a commit `swh:1:rev:<sha>`
-(to confirm before the spec relies on it).
+archive. Software Heritage names a commit `swh:1:rev:<sha>` with its git SHA,
+though its documentation says that compatibility is "incidental and is not
+guaranteed", and a repo is only there once it has been archived.
 
 ### Stamp contents
 
 - The silkscreen holds one variable, `${OPENHPID}`. A stamp script composes
   its value: the repo path (from the CI's repository, or the `origin` remote
-  locally), the revision read from the board's title block, and the SHA.
+  locally, normalised from `https://` and `git@` forms), the board when the
+  repo has several, the revision from the board's title block (KiCad's
+  built-in `${REVISION}` may make parsing unnecessary), and the SHA.
 - The committed `.kicad_pro` sets `OPENHPID` to `UNSTAMPED`, so a plot made
   outside the build says it is unstamped.
 - A fork's build names the fork, so its stamp leads to the commit it was built
@@ -73,9 +77,13 @@ archive, such as Software Heritage, which names a commit `swh:1:rev:<sha>`
   build checks out a merge commit that never lands on a branch, so it stamps
   a visible placeholder such as `PR-<n> preview`.
 - The SHA is printed at 7 hex characters. CI checks out one commit and cannot
-  test uniqueness; the resolver, which sees full history, flags a collision
-  when it builds the manifest.
-- Boards are ordered from tags (see old outputs, below).
+  test uniqueness; whatever builds the manifest, with full history, has to
+  check for collisions (still open).
+- Policy: boards are ordered from tags. Nothing supports this yet: the board
+  workflows have no tag trigger, FEAST boards have no tags or releases, and
+  bread-infra's ordering guide (`docs/jlc-ordering.md`) takes files from any
+  CI run of the commit. It needs a tag trigger in the board workflows,
+  `contents: write` for releases, and an ordering rule.
 
 ### Stamping
 
@@ -132,19 +140,33 @@ assumption that they need the libraries CI checks out; that was not tested.
 
 **Why the stamp is computed outside KiBot.** bread-infra's Fab job runs
 `make sch_fab` and then `make pcb_fab` on one checkout (`kibot-ci.yml`,
-v1.15.3), and retries `pcb_fab` up to three times. With KiBot computing the
+v1.15.3), and makes up to three attempts at `pcb_fab`. With KiBot computing the
 stamp, `sch_fab` would write it into the tracked `.kicad_pro` and every later
 run would see a dirty tree. (Derived from the workflow and the round 2
 attempt above; not run in CI.)
 
 So the stamp script runs once, before anything touches the tree: CI runs it
 as the first step after checkout and exports the value, and the Makefile runs
-it when the value is not already set. KiBot receives it with
-`-E OPENHPID=…`, the mechanism FEAST's Makefile already uses for
-`-E BOARD=…`. For dirty detection the script ignores only the `OPENHPID`
-entry KiBot writes into `.kicad_pro`, so any other change to that file still
-marks the build `+dirty`. The library tables CI writes into `hardware/` are
-untracked and do not count.
+it when the value is not already set. bread-infra's ERC, DRC and Fab jobs each
+check out separately, so each needs the step; `make erc` and `make drc` run
+the stamp too, because `-s` skips only the check it names.
+
+Implementation constraints, from reading KiBot 1.9.0 and modelling the
+Makefile:
+
+- KiBot receives the value with `-E`, the mechanism the Makefile uses for
+  `-E BOARD=…`, which fills `@NAME@` in the config as text before the YAML
+  is parsed. The stamp contains spaces, so it must be passed quoted
+  (`-E "OPENHPID=$(OPENHPID)"`; unquoted, `make` splits it into separate
+  arguments), the config must quote it (`text: "@OPENHPID@"`), and the value
+  must never contain `"`. KiBot can also take defines from the environment,
+  which avoids the quoting.
+- KiBot writes `.kicad_pro` back with its own JSON formatting and no final
+  newline, so the dirty check compares the parsed JSON with the `OPENHPID`
+  entry removed, not the text.
+- Only tracked files count. Untracked files the build leaves (`.kicad_pro-bak`,
+  and CI's `.master-lib/` and `_bread-infra/` checkouts, which `.gitignore`
+  does not cover) must not mark the build dirty.
 
 The board already carries a hand-written revision block
 (`BREAD Slice / 4-Channel Relay / SLC_RLAY / G3 r1 11-2026`), so the design
@@ -158,27 +180,36 @@ resolver.
 
 - **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed
   links will use a subdomain such as `id.openhpid.org`.
-- **Static resolver, no sign-up.** `id.openhpid.org/<host>/<owner>/<repo>/<sha>`
-  works for any repo: a static page reads the path and sends the browser to
-  that forge's page for the commit. It needs only static hosting, so it can
-  move off GitHub Pages. The commit URL pattern differs by forge and must be
-  checked for each one supported.
+- **Static resolver, no sign-up.** `id.openhpid.org/<host>/<path>/<sha>`, with
+  the SHA always last so nested groups parse: a static page reads the path and
+  sends the browser to that forge's page for the commit. It needs only static
+  hosting, so it can move off GitHub Pages. It works on forges whose
+  commit-URL pattern it knows; for an unknown host (a self-hosted Forgejo or
+  cgit gives no sign of which software it runs) it shows the parsed repo and
+  SHA and an archive lookup instead. The path shape is provisional until the
+  IEC 61406-2 parameter syntax is settled for the QR code.
 - **Manifest, optional and in the project's repo.** A project that publishes an
   OpenHPID manifest file in its own repo gets a richer page: for each stamped
   commit, the revision, links to its fabrication outputs, BOM and docs, and
   the sha256 of each output file.
-- **Old outputs.** Boards are ordered from tags. Each tag's fabrication outputs
-  are attached to a release on whichever forge hosts the repo, and the
-  manifest's sha256 lets anyone verify a copy from anywhere (a mirror, a
-  maintainer's disk, a fab). bread-infra's Pages
-  (`feastorg.github.io/<repo>/kibot/`) keep only the latest push and are not
-  the archive. The pinned build image can regenerate outputs from the commit.
-- **Renames.** The manifest stores the forge's stable repo ID next to the path
-  where the forge has one, so the resolver survives renames. The spec adds a
-  rule: an org or user with printed boards is not renamed or deleted, and a
-  renamed repo's old name is not reused for a different project. Only the
-  owner can take a renamed repo's old name, but a renamed or deleted org frees
-  its name to anyone.
+- **Old outputs.** Each tag's fabrication outputs are attached to a release on
+  whichever forge hosts the repo, and the manifest's sha256 lets anyone verify
+  a copy of those files from anywhere (a mirror, a maintainer's disk, a fab).
+  bread-infra's Pages (`feastorg.github.io/<repo>/kibot/`) keep only the
+  latest push and are not the archive. Rebuilding from the commit is not a
+  substitute: two prototype runs of the same commit in the same image gave
+  different Gerber hashes, because each Gerber records its creation date, and
+  CI resolves libraries against KiCad-Master-Lib `main` unless pinned.
+- **Renames.** The printed commit is the identity check. A repo that now sits
+  at the printed path but is not the original will not contain that commit,
+  so the resolver says the commit is not found there and offers an archive
+  lookup by SHA, rather than showing the other repo as the design. The spec
+  adds a rule: an org or user with printed boards is not renamed or deleted,
+  and a renamed repo's old name is not reused for a different project. The
+  rule matters because a forge redirect is temporary: on GitHub a renamed
+  repo's old name can be taken by anyone who can create repos under that
+  owner, a renamed org's name is free at once and a deleted org's after 90
+  days; on GitLab a redirect lasts until the old path is claimed.
 - **Link rot.** The URL's host is the weak point. The text block, which names
   the repo, is the fallback that does not depend on it.
 
@@ -246,23 +277,38 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
    the tree; KiBot receives the value with `-E`. Dirty detection ignores only
    KiBot's own `OPENHPID` entry in `.kicad_pro`.
 7. **Which builds stamp:** the default branch and tags, at 7 hex characters.
-   Pull request builds stamp a placeholder. The resolver checks collisions.
+   Pull request builds stamp a placeholder. Boards are ordered from tags,
+   which needs bread-infra work first (see "Which builds stamp").
 8. **Stamp contents:** one `${OPENHPID}` variable composed by the script from
    repo path, title-block revision and SHA; committed default `UNSTAMPED`.
 9. **Host always printed:** `github.com/owner/repo`, `codeberg.org/…`,
    `gitlab.com/group/sub/repo`.
-10. **Resolver:** path redirect for any repo with no sign-up, plus a richer
-    page from an optional manifest in the project's own repo.
+10. **Resolver:** path redirect with no sign-up on forges whose commit-URL
+    pattern it knows, a fallback page for unknown hosts, and a richer page
+    from an optional manifest in the project's own repo.
 11. **Old outputs:** release assets per tag on the hosting forge, sha256 in the
-    manifest; source recoverable by commit SHA from any mirror or archive.
-12. **Renames:** the manifest pins the forge's stable repo ID; the spec forbids
-    renaming or deleting an owner with printed boards and reusing a renamed
-    repo's old name.
+    manifest to verify copies; source recoverable by commit SHA from any
+    mirror or archive. A rebuild does not reproduce the same bytes.
+12. **Renames:** the printed commit verifies the repo: if the repo at the
+    printed path lacks it, the resolver says so and offers an archive lookup.
+    The spec forbids renaming or deleting an owner with printed boards and
+    reusing a renamed repo's old name. (Revised 2026-12-11 from pinning the
+    repo ID in the manifest, which the resolver could not reach after a
+    rename.)
 
 ## Still open
 
 - The IEC 61406-2 parameter syntax and data identifiers, before the QR code.
-- Each supported forge's commit URL pattern and stable repo ID.
+- Each supported forge's commit URL pattern.
 - That Software Heritage names a commit by its git SHA.
-- The manifest's file name and format.
+- The manifest's file name and format, and what builds it with full
+  history so it can check short-SHA collisions.
+- What a local build or a manual (`workflow_dispatch`) run on another branch
+  stamps.
+- A pre-fab check that fails on `UNSTAMPED` or a pull request placeholder, so
+  no such board is ordered by mistake.
+- A length rule: `github.com/feastorg/Slice_RLAY G3 r1 3049e3c` is 44
+  characters, about 43 mm at the prototype's 1.2 mm text (measured from its
+  Gerber: about 0.97 mm per character). It fits Slice_RLAY (70 by 100 mm) but
+  needs a line break or smaller text on a narrow board.
 - ERC and DRC with the stamp, in the Fab job's `kicad10_auto_full` image.
