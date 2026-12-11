@@ -1,5 +1,7 @@
 # OpenHPID — Compact Provenance ID (spec)
 
+> Superseded by [docs/design-v1.md](docs/design-v1.md). Kept as the record of the first idea.
+
 ## 1) Principle
 
 Silkscreen holds **immutable design + production identity** (human-readable). Firmware is mutable metadata stored/served by the lookup service and recorded at ship time.
