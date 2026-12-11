@@ -30,8 +30,10 @@ rates and are marked by different processes, so v1 separates them.
 | Unit | One physical board | No | Fab serialization, laser, label, or the MCU's factory unique ID | Reserved |
 | Resolution | Where a scan or a typed ID leads | n/a | A URL and a resolver | Specified |
 
-Silkscreen comes from the Gerbers, so it cannot carry a per-unit value. The
-first draft's principle "silkscreen holds production identity" fails on that.
+Silkscreen drawn in the Gerbers is the same on every board, so it cannot carry
+a per-unit value; a per-board code needs a fab marking service, a laser or a
+label. The first draft's principle "silkscreen holds production identity"
+fails on that.
 
 ## Design identity
 
@@ -39,16 +41,15 @@ What it has to pin down: one commit of one repo, and which board in that repo
 (a repo can hold several). Fields:
 
 - **Repo:** the forge path, owner and repository (`feastorg/Slice_RLAY`).
-  This is the namespace and the product: no registry allocates names, and the
-  printed text leads to the repo with no OpenHPID service at all. A renamed
-  repo relies on the forge's redirect. A registry can be added if a project
-  off GitHub joins.
+  This is the namespace and the product: no registry allocates names. A path
+  with no host means github.com; a repo on another forge prefixes its host
+  (`codeberg.org/owner/repo`). A renamed repo relies on the forge's redirect
+  (see open questions).
 - **Board:** only when a repo holds more than one board.
 - **Revision:** the hardware revision people talk about (FEAST: generation
   and board rev).
-- **Commit:** the source commit. Printed short; the resolver holds the full
-  SHA, and CI lengthens the short form if it would collide within the repo,
-  as `git` does for abbreviations.
+- **Commit:** the source commit, printed short; the resolver holds the full
+  SHA.
 
 The text block on the board (e.g. `feastorg/Slice_RLAY G3 3f9c2e1`) must be
 enough to find the design with no resolver: the repo path is in it, and the
@@ -56,15 +57,20 @@ commit can be looked up there.
 
 ### Stamping
 
-A board file cannot contain its own commit's SHA. CI injects it at export, so
-the commit printed is the commit the Gerbers were made from. KiCad text
-variables fit: the board's silkscreen carries `${OPENHPID}` and CI sets it.
-bread-infra's KiBot templates set no text variables today
+A board file cannot contain its own commit's SHA, so it is injected at export.
+KiCad text variables fit: the board's silkscreen carries `${OPENHPID}` and the
+build sets it. bread-infra's KiBot templates set no text variables today
 (`templates/config.kibot.2layer.yaml` has only `erc` and `drc` preflights), so
-this is new work there, and bread-infra is ask-first.
+this is new work there.
 
 Prototype, 2026-12-10, on a throwaway clone of Slice_RLAY at `3049e3c`, in
-`ghcr.io/inti-cmnb/kicad10_auto:1.9.0-5_k10.0.4_d13.2` (bread-infra's pin):
+`ghcr.io/inti-cmnb/kicad10_auto:1.9.0-5_k10.0.4_d13.2`. That is the image
+bread-infra's ERC and DRC jobs use; its Fab job, which runs `pcb_fab`, uses
+`kicad10_auto_full:1.9.0-5_k10.0.4_d13.2_b4.2.4LTS`, which was not tried. The
+prefix `feast/rlay` in the runs below predates the naming decision; v1 prints
+the forge path.
+
+Round 1:
 
 - Board: a `gr_text "${OPENHPID}"` on F.SilkS, and the board's own
   `config.kibot.yaml` with its preflights replaced by
@@ -75,29 +81,40 @@ Prototype, 2026-12-10, on a throwaway clone of Slice_RLAY at `3049e3c`, in
   (`text_variables`) and leaves a `.kicad_pro-bak`.
 - Panel run, as `hardware/Makefile` does it with `-s all`, which skips
   `set_text_variables`: exit 0, and the panel render shows the same text.
-  KiKit wrote the resolved string into the panel board as literal text
-  (`gr_text "feast/rlay G3 3049e3c"`) and copied the variable into the panel
-  project.
+  KiKit wrote the resolved string into the panel board as literal text and
+  copied the variable into the panel project.
 
-Second round, same clone and image, through the board's own
-`make pcb_fab BOARD=Slice_RLAY` (`jlc_align.py` from bread-infra `v1.15.3`
-writes the panel run's config). The stamp was added to the board's
-`config.kibot.yaml`; ERC and DRC were removed from it for the scratch run
-because they need the libraries CI checks out.
+Round 2, through the board's own `make pcb_fab` (`jlc_align.py` from
+bread-infra `v1.15.3` writes the panel run's config). The stamp command became
+`git describe --always --abbrev=7 --dirty=+dirty`, and two local commits were
+added to the clone (`ba8f799`, not on GitHub).
 
-- `pcb_fab`: exit 0, all seven JLC files written, stamp
-  `feast/rlay G3 ba8f799` in the panel board.
+- A first attempt skipped ERC and DRC with an extra `-s erc,drc`. It stamped
+  `9b5e85a` on its first run and `9b5e85a+dirty` on its second, because the
+  first run's `.kicad_pro` edit was still in the tree. `pcb_fab` exited 2 on
+  both: the extra `-s` clashed with the panel run's own `-s all`, and the
+  board name was unset.
+- With ERC and DRC removed from the config and `BOARD=Slice_RLAY`: `pcb_fab`
+  exit 0 on two runs, all seven JLC files written, stamp
+  `feast/rlay G3 ba8f799` in the panel board both times. Between runs
+  `.kicad_pro-bak` was moved back over `.kicad_pro`; it matched the committed
+  file, and `git status` was clean after each restore.
 - Gerbers: `gerberdiff geomdiff` of the JLC zip against an unstamped baseline
-  (same commit, same steps): 1 of 13 layers changed, `panel-F_Silkscreen`,
-  214 objects added, none removed or moved. `gerberdiff render` of that layer
-  shows the text.
-- Dirty tree: stamped with `git describe --always --abbrev=7 --dirty=+dirty`,
-  a second run on an untouched tree printed `ba8f799+dirty`, because the
-  first run's own `.kicad_pro` edit was still there. KiBot's
-  `.kicad_pro-bak` equals the file before the run; moving it back after each
-  run left `git status` clean, and the next run printed `ba8f799` again.
-  So the build step must restore the project file after KiBot (or CI must
-  run from a fresh checkout, which it does).
+  (`3049e3c` with the same config edit, same steps): 1 of 13 layers changed,
+  `panel-F_Silkscreen`, 214 objects added, none removed or moved.
+  `gerberdiff render` of that layer shows the text.
+
+Not shown by the prototype: ERC and DRC never ran, so the stamp text has not
+been through silk clearance or schematic parity. They were left out on the
+assumption that they need the libraries CI checks out; that was not tested.
+
+**CI would stamp `+dirty` as configured.** bread-infra's Fab job runs
+`make sch_fab` and then `make pcb_fab` on one checkout (`kibot-ci.yml`, v1.15.3).
+`sch_fab` runs the preflights too, so its stamp edits `.kicad_pro`, and
+`pcb_fab`'s `git describe --dirty` then sees a dirty tree. `make erc` and
+`make drc` also run the stamp, because `-s` skips only the check it names.
+Not run in CI; derived from the workflow and the round 2 attempt above. The
+fix is open (below).
 
 The board already carries a hand-written revision block
 (`BREAD Slice / 4-Channel Relay / SLC_RLAY / G3 r1 11-2026`), so the design
@@ -105,19 +122,19 @@ ID can extend what FEAST boards print today rather than add a second block.
 
 ## Resolution
 
-Following IEC 61406, the identifier on the board is itself a URL, carried in a
-QR code or Data Matrix. Scanning it opens a page; typing the text block into
-the resolver does the same.
+Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix
+once v1 adds one (decision 3); until then the text block is typed into the
+resolver.
 
 - **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed
-  links use a subdomain such as `id.openhpid.org`. Every printed board depends
-  on the domain being renewed.
+  links will use a subdomain such as `id.openhpid.org`.
 - **Static resolver.** One page per design ID plus a JSON manifest, generated
   by CI and served from GitHub Pages under that host. No database, no server
   code.
 - **Manifest.** For each design ID: repo URL, full SHA, product, revision,
-  links to the release's fabrication outputs, BOM and docs. bread-infra already
-  deploys these to `feastorg.github.io/hardware/<repo>/`.
+  links to that commit's fabrication outputs, BOM and docs. bread-infra
+  deploys outputs to `feastorg.github.io/hardware/<repo>/`, but only the
+  latest push, so older commits' outputs need a home of their own.
 - **Link rot.** The URL's host is the weak point. The text block, which names
   the repo, is the fallback that does not depend on it.
 
@@ -131,9 +148,10 @@ of IEC 61406-1:2022 and IEC 61406-2:2024. Requirement text is not in them.
   unique identity". Its requirements are named ILS-1 to ILS-9 (global
   uniqueness, link to information, no reuse, no altering, string length, URL
   syntax per RFC 3986, allowed characters (Annex A), case, no special
-  character combinations) and 2D-1 to 2D-12 (symbology, module size, quiet
-  zone, error correction, print quality for labels and direct part marking,
-  durability, a frame around the symbol, positive image, location).
+  character combinations), 2D-1 to 2D-12 (when marking with a 2D symbol, its
+  content, symbology, module size, quiet zone, error correction, print quality
+  for labels and direct part marking, durability, a frame around the symbol,
+  positive image, location) and NFC-1 to NFC-13 for NFC tags.
 - **Part 2** covers what v1 needs: links whose uniqueness is at "product
   types/models or lots/batches". It encodes data elements as URL parameters
   named by data identifiers (ISO/IEC 15418, ANSI MH10.8.2), one element per
@@ -168,10 +186,40 @@ before deciding whether to buy the standard.
 
 1. **Host:** `openhpid.org`, with printed links on a subdomain such as
    `id.openhpid.org`.
-2. **Naming:** the forge path (`owner/repo`), with no registry.
+2. **Naming:** the forge path (`owner/repo`, host prefixed off GitHub), with
+   no registry.
 3. **QR code:** v1 stamps the text block only. The QR code, an IEC 61406-2
    type-level link with the bevelled frame, follows once the resolver serves
    pages, so no board carries a link that leads nowhere. It is the same on
-   every board, so it can be silkscreen; it needs about 8 to 10 mm square.
-4. **Licence:** CC BY 4.0 for the spec text, MIT for tooling, replacing the
-   GPL-3.0 now on the repo.
+   every board, so it can be silkscreen; its size is to be measured.
+4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration,
+   including the snippets quoted here.
+
+## Open design questions
+
+1. **Stamp once per build.** CI's `sch_fab` then `pcb_fab` would mark every
+   CI build `+dirty`. Candidates: compute the stamp once in a CI step before
+   any KiBot run and pass it in (KiBot's `-E` substitutions), or restore
+   `.kicad_pro` after every KiBot invocation. Restoring is fragile: a failed
+   run leaves the stamped value in `.kicad_pro`, where it can be committed,
+   and a stale `-bak` can overwrite a later edit.
+2. **Dirty detection.** `rev-parse --short` cannot mark a dirty tree;
+   `describe --dirty` sees KiBot's own edit. Pick one and say how the build's
+   own edits are excluded.
+3. **Which commit.** `actions/checkout` is shallow by default, so CI cannot
+   check that a short SHA is unique, and a prefix unique today can collide
+   later; a pull request build checks out a merge commit that never lands on a
+   branch. Decide the printed length and which builds may stamp at all.
+4. **Unstamped default.** A plot made outside CI shows a literal
+   `${OPENHPID}`. A committed default (e.g. `UNSTAMPED`) would say so.
+5. **Revision field.** The prototype hard-codes `G3`; the title block says
+   `G3 r1`. The stamp could take the revision from the title block instead.
+6. **Renamed repos.** A forge redirect lasts only until someone takes the old
+   name; after that, printed boards lead to a stranger's repo. The resolver can
+   pin the repo's stable ID, but the text block cannot.
+7. **Whose manifests.** With no registry, how does another project's design
+   ID reach `id.openhpid.org`: by PR to this org, or a per-project resolver
+   the text block points to?
+8. **Old outputs.** bread-infra's Pages hold only the latest outputs. Where do
+   a printed commit's Gerbers and BOM live: release assets per tag, or a kept
+   archive?
