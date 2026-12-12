@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OpenHPID resolver</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#10131a,#e8e9ec);--soft:light-dark(#5a5f6b,#a3a8b3);--line:light-dark(#d8d8d4,#2a2f38);--accent:light-dark(#0b4f8a,#6fb0ff);--bad:light-dark(#c1121f,#ff6b73)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 16px}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px}
+p{margin:0 0 16px}
+.soft{color:var(--soft)}
+.bad{color:var(--bad)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:20px 0}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+ul{padding-left:20px}li{margin:6px 0}
+a{color:var(--accent)}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+input{flex:1 1 320px;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;min-height:44px}
+button{font:inherit;padding:10px 18px;border:0;border-radius:6px;background:var(--accent);color:var(--bg);min-height:44px;cursor:pointer}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+footer{margin-top:40px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">OpenHPID resolver</h1>
+<p id="status" class="soft">Finds the design a board was made from: its repository and commit.</p>
+<dl id="fields" hidden></dl>
+<ul id="links" hidden></ul>
+<form id="lookup">
+<label for="text" class="soft" style="flex-basis:100%">Type the line printed on the board</label>
+<input id="text" name="text" autocomplete="off" spellcheck="false" placeholder="github.com/owner/repo G3 r1 3049e3c">
+<button type="submit">Look up</button>
+</form>
+<footer class="soft">A link carries <code>.1P</code> (the repository, and <code>!board</code> for a repository with several boards) and <code>.2P</code> (the revision, then <code>!</code> and the commit), as IEC 61406-2 parameters.</footer>
+</main>
+<script type="module">
+import { linkFor, parseQuery, parseTextBlock, target } from "./resolve.mjs";
+
+const $ = (id) => document.getElementById(id);
+
+function row(dl, label, value) {
+  if (!value) return;
+  const dt = document.createElement("dt");
+  dt.textContent = label;
+  const dd = document.createElement("dd");
+  dd.textContent = value;
+  dl.append(dt, dd);
+}
+
+function link(ul, label, href) {
+  if (!href) return;
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = href;
+  a.textContent = label;
+  a.rel = "noreferrer";
+  li.append(a);
+  ul.append(li);
+}
+
+function show(r, redirectNow) {
+  const dl = $("fields");
+  const ul = $("links");
+  dl.replaceChildren();
+  ul.replaceChildren();
+  if (!r.ok) {
+    $("title").textContent = "This link could not be read";
+    $("status").textContent = r.error;
+    $("status").className = "bad";
+    dl.hidden = ul.hidden = true;
+    return;
+  }
+  const t = target(r);
+  row(dl, "Repository", `${r.host}/${r.path}`);
+  row(dl, "Board", r.board);
+  row(dl, "Revision", r.revision);
+  row(dl, "Commit", r.commit || "none given");
+  link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", t.links.forge || t.links.repo);
+  if (t.links.forge) link(ul, "The repository", t.links.repo);
+  link(ul, "The commit in Software Heritage's archive", t.links.swh);
+  link(ul, "The repository in Software Heritage's archive", t.links.swhSearch);
+  dl.hidden = ul.hidden = false;
+  $("title").textContent = r.commit ? "Design found" : "Repository found";
+  $("status").className = "soft";
+  if (t.redirect && redirectNow) {
+    $("status").textContent = "Opening it on its forge…";
+    location.replace(t.redirect);
+  } else if (t.redirect) {
+    $("status").textContent = "Open it on its forge below.";
+  } else {
+    $("status").textContent = `${r.host} is not a forge this resolver knows, so it is not opened automatically. Check the link before following it.`;
+  }
+}
+
+if (location.search) show(parseQuery(location.search), true);
+
+$("lookup").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const r = parseTextBlock($("text").value);
+  show(r, false);
+  if (r.ok) history.replaceState(null, "", linkFor(r).replace("https://id.openhpid.org/", location.pathname));
+});
+</script>
+</body>
+</html>
