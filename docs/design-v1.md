@@ -1,6 +1,6 @@
 # OpenHPID v1: design notes
 
-Status: working draft, 2026-12-11. Supersedes the token design in
+Status: working draft, 2026-12-12. Supersedes the token design in
 `spec-notes.md`, which stays as the record of the first idea.
 
 ## Goal
@@ -63,7 +63,9 @@ HTTP 400), and a repo is only there once it has been archived.
 
 ### Stamp contents
 
-- The silkscreen holds one variable, `${OPENHPID}`. A stamp script composes
+- The silkscreen holds one variable, `${OPENHPID}` in this design and
+  `${SOURCE_STAMP}` in FEAST's public repos (see Implementation). A stamp
+  script composes
   its value: the repo path (from the CI's repository, or the `origin` remote
   locally, normalised from `https://` and `git@` forms), the board when the
   repo has several, the revision from the board's title block (KiCad's
@@ -75,16 +77,17 @@ HTTP 400), and a repo is only there once it has been archived.
 
 ### Which builds stamp
 
-- Only pushes to the default branch and tags stamp a commit. A pull request
+- In CI, only pushes to the default branch and tags stamp a commit. A pull request
   build checks out a merge commit that never lands on a branch, so it stamps
   a visible placeholder such as `PR-<n> preview`.
 - The SHA is printed at 7 hex characters. CI checks out one commit and cannot
   test uniqueness; whatever builds the manifest, with full history, has to
   check for collisions (still open).
 - Policy: boards are ordered from tags. Nothing supports this yet: the board
-  workflows have no tag trigger, and
-  bread-infra's ordering guide (`docs/jlc-ordering.md`) takes files from any
-  CI run of the commit. One board shows the pattern by hand: `Loaf_x008`
+  workflows have no tag trigger, and bread-infra's ordering guide
+  (`docs/jlc-ordering.md`) takes files from a default-branch push or a tag
+  (any CI run of the commit before v1.17.0). One board shows the pattern by
+  hand: `Loaf_x008`
   release `g1-r1` (2026-11-28) carries `Loaf_x008-g1-r1-gerbers.zip`; that
   repo has no workflows, so it was made outside bread-infra's CI. Making
   it the rule needs a tag trigger in the board workflows, `contents: write`
@@ -94,9 +97,9 @@ HTTP 400), and a repo is only there once it has been archived.
 
 A board file cannot contain its own commit's SHA, so it is injected at export.
 KiCad text variables fit: the board's silkscreen carries `${OPENHPID}` and the
-build sets it. bread-infra's KiBot templates set no text variables today
-(`templates/config.kibot.2layer.yaml` has only `erc` and `drc` preflights), so
-this is new work there.
+build sets it. Before v1.17.0, bread-infra's KiBot templates set no text
+variables (`templates/config.kibot.2layer.yaml` had only `erc` and `drc`
+preflights); see Implementation for what was added.
 
 Prototype, 2026-12-10, on a separate clone of Slice_RLAY at `3049e3c`, in
 `ghcr.io/inti-cmnb/kicad10_auto:1.9.0-5_k10.0.4_d13.2`. That is the image
@@ -142,6 +145,7 @@ committed in the clone only, so `9b5e85a` and `ba8f799` are not on GitHub.
 Not shown by the prototype: ERC and DRC never ran, so the stamp text has not
 been through silk clearance or schematic parity. They were left out on the
 assumption that they need the libraries CI checks out; that was not tested.
+(Since closed: see Implementation.)
 
 **Why the stamp is computed outside KiBot.** bread-infra's Fab job runs
 `make sch_fab` and then `make pcb_fab` on one checkout (`kibot-ci.yml`,
@@ -176,6 +180,80 @@ Makefile:
 The board already carries a hand-written revision block
 (`BREAD Slice / 4-Channel Relay / SLC_RLAY / G3 r1 11-2026`), so the design
 ID can extend what FEAST boards print today rather than add a second block.
+
+## Implementation: FEAST, bread-infra v1.17.0
+
+Released 2026-12-12. The public repos name the feature only "the source stamp";
+they do not mention this design.
+
+- **Where:** bread-infra #142 (`6e03629`): `scripts/source_stamp.py`, a stamp
+  step in the ERC, DRC and Fab jobs of `kibot-ci.yml`, and the Makefile and
+  KiBot templates. The release candidate `v1.17.0-rc.1` (`1dbe9b7`) was
+  piloted on one board; `v1.17.0` (`f95cc6b`) followed. Templates have pointed
+  at `@v1.17.0` since #146 (`55598cf`).
+- **Variable:** `SOURCE_STAMP`, default `UNSTAMPED` in the board's
+  `.kicad_pro`. KiBot takes it from the config's `set_text_variables`
+  preflight (`text: "@SOURCE_STAMP@"`), filled by
+  `-E "SOURCE_STAMP=…"`.
+- **What builds stamp:**
+  - a push to the default branch or a tag stamps the commit (no board
+    workflow builds tags yet);
+  - a pull request stamps `PR-<n> preview`;
+  - any other branch stamps `<branch> preview`, with each character outside
+    `[A-Za-z0-9._/-]` replaced by `-`;
+  - a local build stamps the commit, with `+dirty` if a tracked file differs.
+
+  A stamp holding `"`, `$`, a backtick or a backslash is refused.
+- **Not implemented:** the board field. `source_stamp.py` reads the revision
+  from the one `.kicad_pcb` in `hardware/` and fails if there are several,
+  whatever its `--board` option says, and the template Makefile names one
+  board file, so a repo with several boards cannot be stamped yet.
+- **Ordering:** bread-infra's ordering guide takes files from a default-branch
+  push or a tag. Ordering only from tags (decision 7) still needs a tag
+  trigger and releases.
+- **Guards:**
+  - `make pcb_fab` fails when the board has the text but the JLC panel does
+    not.
+  - `validate_board.py` reports a board with no `${SOURCE_STAMP}` text as an
+    advisory line, with or without `--prefab`. The plan is for a later
+    release to make `--prefab` fail on it, once the boards waiting to be
+    ordered carry the text.
+  - bread-infra issue #143 tracks stopping JLC order files being made from a
+    placeholder, `UNSTAMPED` or `+dirty` stamp.
+- **Found in testing:** KiKit dropped the stamp text when it crossed the
+  board outline as KiKit made the panel, and KiKit said nothing (KiCad's DRC
+  did warn `silk_edge_clearance`). A 50-character stamp vanished, as
+  did `PR-12 preview`, while 44 characters fitted. The `+` in `+dirty` looked
+  like the cause at first, but `a+b` survived; length was the cause. Moving
+  the text inside the outline fixed it, and the `pcb_fab` guard catches it
+  since.
+- **End to end before release:** a copy of Slice_RLAY ran in the Fab job's
+  `kicad10_auto_full` image with KiCad-Master-Lib's libraries. `erc`, `drc`,
+  `sch_fab` and `pcb_fab` all exited 0 with the stamp. That exit code does not
+  judge silk clearance: Slice_RLAY rates `silk_overlap` and
+  `silk_edge_clearance` as warnings, and this run's DRC report did warn that
+  the stamp, then vertical at (140, 62), overlapped the title block.
+  - The same run showed a stamp left in a dirty tree. After the build,
+    recomputing gave `… 3b5489d+dirty`, because the board file had been
+    re-saved with the hand-inserted text moved into KiCad's own order. A
+    board edited in KiCad is already in that order.
+- **Pilot, Slice_RLAY #18 (`23206aa`):**
+  - The board text is on F.SilkS at 1 mm, centred at (159, 42.5) mm, on one
+    line along the top edge between the mounting holes. The vertical spot
+    beside the title block overlapped the title block's silkscreen (DRC
+    `silk_overlap`), at 44 characters as well as 51.
+  - The DRC reports of both CI builds below have no finding on the stamp
+    (81 warnings each, none naming it), which closes the prototype's ERC and
+    DRC gap for this placement.
+  - The pull request build stamped `github.com/feastorg/Slice_RLAY G3 r1
+    PR-18 preview`.
+  - The main build stamped `… G3 r1 23206aa`: the real commit, with no
+    `+dirty`. CI computes the stamp before anything writes to the tree, so
+    this does not test the dirty check; bread-infra's unit test
+    `test_kibots_own_write_is_not_dirty` covers that.
+  - In both builds the five KiBot runs of the ERC, DRC and Fab jobs received
+    the stamp; the sixth, the case job's board STEP export, takes none. Both
+    builds' panel front silkscreen Gerbers show the stamp.
 
 ## Resolution
 
@@ -294,8 +372,9 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
    static and movable, and a copy of the outputs is checked by hash against
    the manifest, not trusted for where it came from.
 6. **Stamp once, outside KiBot.** A stamp script runs before anything touches
-   the tree; KiBot receives the value with `-E`. Dirty detection ignores only
-   KiBot's own `OPENHPID` entry in `.kicad_pro`.
+   the tree; KiBot receives the value with `-E`. Dirty detection ignores
+   KiBot's own `OPENHPID` entry in `.kicad_pro` (and, as built, the build's
+   output folder).
 7. **Which builds stamp:** the default branch and tags, at 7 hex characters.
    Pull request builds stamp a placeholder. Boards are ordered from tags,
    which needs bread-infra work first (see "Which builds stamp").
@@ -332,12 +411,17 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
   and the same separation in the printed text.
 - The manifest's file name and format, and what builds it with full
   history so it can check short-SHA collisions.
-- What a local build or a manual (`workflow_dispatch`) run on another branch
-  stamps.
-- A pre-fab check that fails on `UNSTAMPED` or a pull request placeholder, so
-  no such board is ordered by mistake.
-- A length rule: `github.com/feastorg/Slice_RLAY G3 r1 3049e3c` is 44
-  characters, about 43 mm at the prototype's 1.2 mm text (measured from its
-  Gerber: about 0.97 mm per character). It fits Slice_RLAY (70 by 100 mm) but
-  needs a line break or smaller text on a narrow board.
-- ERC and DRC with the stamp, in the Fab job's `kicad10_auto_full` image.
+- Refusing to make order files from an `UNSTAMPED`, placeholder or `+dirty`
+  stamp (bread-infra issue #143), and when `--prefab` starts failing on a
+  board with no stamp text.
+- The board field for repos with several boards (not implemented).
+- A placement rule for other boards. Measured from the pilot's Gerbers, 1 mm
+  text takes about 0.83 mm per character, so a 51-character stamp is about
+  42 mm long and needs that inside the outline, clear of other silkscreen.
+  A `<branch> preview` stamp has no length limit, so a long branch name can
+  still trip the `pcb_fab` guard. Slice_RLAY (70 by 100 mm) fits it along
+  its top edge; a narrower board may need a shorter stamp or a second line.
+- Moving FEAST's other boards onto v1.17.0 and placing the text on each.
+  Slice_RLAY is on v1.17.0 since its #19. The templates inside the `v1.17.0`
+  tag still pin `@v1.16.0`, as bread-infra's release steps leave them;
+  `main` pins `@v1.17.0`.
