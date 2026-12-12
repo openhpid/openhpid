@@ -45,7 +45,7 @@ What it has to pin down: one commit of one repo, and which board in that repo
   `gitlab.com/group/sub/repo`). No forge is the default and no registry
   allocates names. Renames are covered under Resolution.
 - **Board:** only when a repo holds more than one board; then it is part of
-  the stamp and of the resolver path.
+  the stamp and of the URL's `.1P` (decision 13).
 - **Revision:** the hardware revision people talk about (FEAST: generation
   and board rev).
 - **Commit:** the source commit. The text block prints 7 hex characters; the
@@ -263,33 +263,41 @@ resolver.
 
 - **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed
   links will use a subdomain such as `id.openhpid.org`.
-- **URL (decision 13).** The forge repo is the path; the board, revision and
-  commit are query parameters, as IEC 61406-2 requires for a type-level link:
+- **URL (decision 13).** Everything a scanner needs is in IEC 61406-2
+  parameters, named by ANSI MH10.8.2 data identifiers, and the path is empty:
 
-  `https://id.openhpid.org/github.com/feastorg/Slice_RLAY?.1P=Slice_RLAY&.2P=G3%20r1&c=23206aad51dd68467d18d4918cc16e40a11d7dee`
+  `https://id.openhpid.org/?.1P=github.com/feastorg/Slice_RLAY&.2P=G3-r1&.2P=23206aad51dd68467d18d4918cc16e40a11d7dee`
 
-  - `.1P`: the board, as MH10.8.2's "Item Identification Code assigned by
-    Supplier". For a repo with one board it is the repo name; for several, the
-    board's name. Because the board is a parameter, it never collides with a
-    nested group in the path.
-  - `.2P`: the revision, MH10.8.2's "Code Assigned to Specify the Revision
-    Level for an Item (e.g., engineering change level, edition, or
-    revision)".
-  - `c`: the commit, full 40 hex in the QR code. MH10.8.2 has no identifier
-    for a source commit, so it is a plain parameter without the dot, which
-    Part 2 allows and a generic Part 2 parser ignores. A typed text block
-    gives the 7-character prefix.
-- **Static resolver, no sign-up.** A static page reads the path and
-  parameters and sends the browser to that forge's page for the commit. It
+  - `.1P`: the repo's full forge path, plus `/<board>` when the repo has
+    several boards. MH10.8.2 calls 1P the "Item Identification Code assigned
+    by Supplier"; the forge path names the supplier (the repo's owner) as
+    well as the item, which matters because the host is OpenHPID's resolver,
+    not the manufacturer's own domain as in Part 2's example.
+  - `.2P`, twice: the revision and the commit. MH10.8.2 defines 2P as the
+    "Code Assigned to Specify the Revision Level for an Item (e.g.,
+    engineering change level, edition, or revision)", and a commit is an
+    engineering change level. Part 2 lets a parameter name repeat (5.4.2) but
+    gives order no meaning (5.5), so the two are told apart by form: a value
+    of 7 to 40 lowercase hex characters is the commit, anything else the
+    revision. The QR code carries the full 40; a typed text block gives 7.
+  - The revision is written without spaces (`G3-r1` for the title block's
+    `G3 r1`): MH10.8.2 allows any UTF-8 after an identifier, but a URL-encoded
+    space (`%20`, or `+` to a form decoder) is easy to mistype and Part 1's
+    character rules (ILS-7, Annex A) are not in the preview.
+- **Static resolver, no sign-up.** A static page reads the parameters and
+  sends the browser to that forge's page for the commit. It
   needs only static hosting, so it can move off GitHub Pages. It works on
   forges whose commit-URL pattern it knows; for an unknown host (a
   self-hosted Forgejo or cgit gives no sign of which software it runs) it
-  shows the parsed repo and commit and an archive lookup instead.
+  shows the parsed repo and commit and an archive lookup instead. It reads
+  only the parameters, so a link stays valid if the resolver moves.
 - **QR size.** Encoded with the QR generator KiBot bundles (`qrcodegen`), the
-  example URL (124 characters) is version 8, 49 by 49 modules, at error
-  correction M, and version 9, 53 by 53, at Q. With a 7-character commit
-  (91 characters) it is version 6, 41 by 41, at M. The printed size follows
-  from the module size the silkscreen can hold, which needs a test print.
+  example URL (114 characters) needs version 7, 45 by 45 modules, at error
+  correction M or better, and version 9, 53 by 53, at Q. With a 7-character
+  commit (81 characters) it is version 5, 37 by 37, at M. (`qrcodegen` may
+  raise the level when the version has room, so "at M" means at least M.)
+  The printed size follows from the module size the silkscreen can hold,
+  which needs a test print.
 - **Manifest, optional and in the project's repo.** A project that publishes an
   OpenHPID manifest file in its own repo gets a richer page: for each stamped
   commit, the revision, links to its fabrication outputs, BOM and docs, and
@@ -350,25 +358,36 @@ clauses 1 to 5, quoted below.
   pages) includes clauses 1 to 5:
   - 5.1.1: "All data elements for product types or lot or batch
     identification, or characteristics, shall be encoded as parameters in the
-    query string according to IETF RFC 3986". The issuer may put other data
-    in the path, or in parameters without the dot syntax.
+    query string according to IETF RFC 3986." and "The manufacturer may
+    include additional data elements elsewhere in the URL, for example in the
+    path or further parameters without the SIDI syntax. Such data elements
+    are not expected to be relevant for users other than the manufacturer."
+    5.6.2 adds that such parameters are "for example for internal data of the
+    manufacturer that is not expected to be processed and interpreted by
+    others". So data every scanner needs belongs in SIDI parameters.
   - 5.3: a parameter name is a SIDI, a dot then an ISO/IEC 15418 data
     identifier ("a dot followed by zero to three digits and one uppercase
     alphabetic character"); only those names start with a dot, and others
     "can be ignored when parsing".
   - 5.4 and 5.5: one data element per parameter, and no meaning in their
     order. 5.6: values follow the ISO/IEC 15418 and ANSI MH10.8.2 definitions.
-  - Example, clause 4: `https://www.bestmanufacturer.com/asdf?.1P=A1B2C3&.S=123X45`.
+  - Example, clause 4: `https://www.bestmanufacturer.com/asdf?.1P=A1B2C3&.S=123X45`,
+    where the domain identifies the manufacturer.
+  - The sample ends at 5.6.2. Clause 4 promises instructions on encoding the
+    level of uniqueness and on the frame, which are in the unread clauses, so
+    the design follows clauses 1 to 5 and claims no more.
 
 Consequence for v1: a design-level mark is a **Part 2 type/lot-level link**,
 not a Part 1 item link, and would use the bevelled frame. A unit-level link
 (the reserved layer) is the Part 1 case.
 
-ANSI MH10.8.2-2021 (updated 2025-09-09) defines the identifiers. MHI lists it
-as a free download. It allows any UTF-8 characters after an identifier
-(clause 5), so a revision with a space, URL-encoded, is a valid value. It has
-no identifier for a source commit; `16S` ("Version Number, e.g., Software
-Version") sits in the per-item traceability category and was not used.
+ANSI MH10.8.2-2021 (updated 2025-09-09) defines the identifiers; MHI's
+standards page (`og.mhi.org/standards/di`) links a download from its store.
+Its clause 5 allows any UTF-8 characters after an identifier. It has no
+identifier named for a source commit: `2P` (revision level, "e.g.,
+engineering change level") is the closest and is used; `16S` ("Version
+Number, e.g., Software Version") sits in "Category 19: Traceability Number
+for an Entity" and was not used.
 
 ## Prior art
 
@@ -395,8 +414,7 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
    type-level link with the bevelled frame, follows once the resolver serves
    pages, so no board carries a link that leads nowhere. It is the same on
    every board, so it can be silkscreen; its size is to be measured. It also
-   carries the full SHA (decision 12), which depends on the open IEC 61406-2
-   syntax.
+   carries the full SHA (decision 12), in the URL of decision 13.
 4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration,
    including the snippets quoted here.
 5. **Independent of any one forge.** Nothing in the standard depends on a
@@ -431,10 +449,15 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
     with printed boards, no reusing a renamed repo's old name. (Revised twice
     on 2026-12-11: a repo ID pinned in the manifest is unreachable after a
     rename, and a commit check passes for a fork.)
-13. **URL shape (2026-12-12):** the forge repo in the path; `.1P` (board) and
-    `.2P` (revision) as IEC 61406-2 parameters; the commit in a plain `c`
-    parameter, full in the QR code. Replaces the path form of decision 10,
-    which IEC 61406-2 clause 5.1.1 does not allow for a type-level link.
+13. **URL shape (2026-12-12):** all identity in IEC 61406-2 parameters with
+    an empty path: `.1P` = the forge path (plus board), `.2P` twice = the
+    revision and the commit, told apart by form (7 to 40 hex is the commit).
+    Replaces the path form of decision 10, since clause 5.1.1 puts a
+    type-level link's data elements in the query string and leaves the path
+    and non-SIDI parameters to data "not expected to be relevant for users
+    other than the manufacturer". (A first version kept the repo in the path
+    and the commit in a plain `c` parameter, which put the trust anchor where
+    parsers may drop it.)
 
 ## Still open
 
@@ -446,8 +469,9 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
   repo has several boards (the URL settles it with `.1P`).
 - The QR code's module size on silkscreen, its error-correction level, and
   the bevelled frame Part 2 asks for, from a test print.
-- Whether `c` should be proposed to the Data Identifier Maintenance
-  Committee as a data identifier for a source revision.
+- Whether to apply to the MH10 Data Identifier Maintenance Committee for a
+  new data identifier for a source revision (a VCS commit), so the commit
+  need not share `2P` with the revision.
 - The manifest's file name and format, and what builds it with full
   history so it can check short-SHA collisions.
 - Refusing to make order files from an `UNSTAMPED`, placeholder or `+dirty`
