@@ -77,7 +77,7 @@ HTTP 400), and a repo is only there once it has been archived.
 
 ### Which builds stamp
 
-- Only pushes to the default branch and tags stamp a commit. A pull request
+- In CI, only pushes to the default branch and tags stamp a commit. A pull request
   build checks out a merge commit that never lands on a branch, so it stamps
   a visible placeholder such as `PR-<n> preview`.
 - The SHA is printed at 7 hex characters. CI checks out one commit and cannot
@@ -86,7 +86,8 @@ HTTP 400), and a repo is only there once it has been archived.
 - Policy: boards are ordered from tags. Nothing supports this yet: the board
   workflows have no tag trigger, and bread-infra's ordering guide
   (`docs/jlc-ordering.md`) takes files from a default-branch push or a tag
-  (any CI run of the commit before v1.17.0). One board shows the pattern by hand: `Loaf_x008`
+  (any CI run of the commit before v1.17.0). One board shows the pattern by
+  hand: `Loaf_x008`
   release `g1-r1` (2026-11-28) carries `Loaf_x008-g1-r1-gerbers.zip`; that
   repo has no workflows, so it was made outside bread-infra's CI. Making
   it the rule needs a tag trigger in the board workflows, `contents: write`
@@ -195,7 +196,8 @@ they do not mention this design.
   preflight (`text: "@SOURCE_STAMP@"`), filled by
   `-E "SOURCE_STAMP=…"`.
 - **What builds stamp:**
-  - a push to the default branch or a tag stamps the commit;
+  - a push to the default branch or a tag stamps the commit (no board
+    workflow builds tags yet);
   - a pull request stamps `PR-<n> preview`;
   - any other branch stamps `<branch> preview`, with each character outside
     `[A-Za-z0-9._/-]` replaced by `-`;
@@ -204,8 +206,8 @@ they do not mention this design.
   A stamp holding `"`, `$`, a backtick or a backslash is refused.
 - **Not implemented:** the board field. `source_stamp.py` reads the revision
   from the one `.kicad_pcb` in `hardware/` and fails if there are several,
-  and CI never passes its `--board` option, so a repo with several boards
-  cannot be stamped yet.
+  whatever its `--board` option says, and the template Makefile names one
+  board file, so a repo with several boards cannot be stamped yet.
 - **Ordering:** bread-infra's ordering guide takes files from a default-branch
   push or a tag. Ordering only from tags (decision 7) still needs a tag
   trigger and releases.
