@@ -264,37 +264,47 @@ resolver.
 - **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed
   links will use a subdomain such as `id.openhpid.org`.
 - **URL (decision 13).** Everything a scanner needs is in IEC 61406-2
-  parameters, named by ANSI MH10.8.2 data identifiers, and the path is empty:
+  parameters, named by ANSI MH10.8.2 data identifiers, one value and one
+  meaning each, and the path is empty:
 
-  `https://id.openhpid.org/?.1P=github.com/feastorg/Slice_RLAY&.2P=G3-r1&.2P=23206aad51dd68467d18d4918cc16e40a11d7dee`
+  `https://id.openhpid.org/?.1P=github.com/feastorg/Slice_RLAY&.2P=G3-r1!23206aad51dd68467d18d4918cc16e40a11d7dee`
 
-  - `.1P`: the repo's full forge path, plus `/<board>` when the repo has
-    several boards. MH10.8.2 calls 1P the "Item Identification Code assigned
-    by Supplier"; the forge path names the supplier (the repo's owner) as
-    well as the item, which matters because the host is OpenHPID's resolver,
-    not the manufacturer's own domain as in Part 2's example.
-  - `.2P`, twice: the revision and the commit. MH10.8.2 defines 2P as the
+  - `.1P`: the repo's full forge path; for a repo with several boards,
+    `!<board>` follows it (`.1P=gitlab.com/group/sub/repo!Relay`). MH10.8.2
+    calls 1P the "Item Identification Code assigned by Supplier"; the forge
+    path names the supplier (the repo's owner) as well as the item, which
+    matters because the host is OpenHPID's resolver, not the manufacturer's
+    own domain as in Part 2's example.
+  - `.2P`: the revision, then `!`, then the commit. MH10.8.2 defines 2P as the
     "Code Assigned to Specify the Revision Level for an Item (e.g.,
-    engineering change level, edition, or revision)", and a commit is an
-    engineering change level. Part 2 lets a parameter name repeat (5.4.2) but
-    gives order no meaning (5.5), so the two are told apart by form: a value
-    of 7 to 40 lowercase hex characters is the commit, anything else the
-    revision. The QR code carries the full 40; a typed text block gives 7.
-  - The revision is written without spaces (`G3-r1` for the title block's
-    `G3 r1`): MH10.8.2 allows any UTF-8 after an identifier, but a URL-encoded
-    space (`%20`, or `+` to a form decoder) is easy to mistype and Part 1's
-    character rules (ILS-7, Annex A) are not in the preview.
+    engineering change level, edition, or revision)", with the short name
+    "EC #"; a commit identifies an engineering change. Part 2 allows several
+    pieces of information in one value (5.4.2: "Multiple pieces of
+    information can be combined in the data element value"). The QR code
+    carries the full 40-character commit; a typed text block gives 7.
+  - Why `!`: it is legal unencoded in a URL query, cannot appear in a hex
+    commit, and GitLab paths allow only letters, digits, `_`, `-` and `.`
+    (GitLab's docs); GitHub repo names are reported to allow the same set
+    (community testing; no GitHub page states it). A self-hosted forge may
+    allow more, so the stamp script refuses a repo path, board or revision
+    containing `!`. A reader splits each value at its last `!`.
+  - The revision is written with each space replaced by `-` (`G3-r1` for the
+    title block's `G3 r1`): MH10.8.2 allows any UTF-8 after an identifier,
+    but a URL-encoded space (`%20`, or `+` to a form decoder) is easy to
+    mistype, and Part 1's character rules (ILS-7, Annex A) are not in the
+    preview.
 - **Static resolver, no sign-up.** A static page reads the parameters and
   sends the browser to that forge's page for the commit. It
   needs only static hosting, so it can move off GitHub Pages. It works on
   forges whose commit-URL pattern it knows; for an unknown host (a
   self-hosted Forgejo or cgit gives no sign of which software it runs) it
   shows the parsed repo and commit and an archive lookup instead. It reads
-  only the parameters, so a link stays valid if the resolver moves.
+  only the parameters, so a printed link keeps working if the hosting behind
+  `id.openhpid.org` changes.
 - **QR size.** Encoded with the QR generator KiBot bundles (`qrcodegen`), the
-  example URL (114 characters) needs version 7, 45 by 45 modules, at error
+  example URL (110 characters) needs version 7, 45 by 45 modules, at error
   correction M or better, and version 9, 53 by 53, at Q. With a 7-character
-  commit (81 characters) it is version 5, 37 by 37, at M. (`qrcodegen` may
+  commit (77 characters) it is version 5, 37 by 37, at M, and version 7 at Q. (`qrcodegen` may
   raise the level when the version has room, so "at M" means at least M.)
   The printed size follows from the module size the silkscreen can hold,
   which needs a test print.
@@ -450,14 +460,13 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
     on 2026-12-11: a repo ID pinned in the manifest is unreachable after a
     rename, and a commit check passes for a fork.)
 13. **URL shape (2026-12-12):** all identity in IEC 61406-2 parameters with
-    an empty path: `.1P` = the forge path (plus board), `.2P` twice = the
-    revision and the commit, told apart by form (7 to 40 hex is the commit).
-    Replaces the path form of decision 10, since clause 5.1.1 puts a
-    type-level link's data elements in the query string and leaves the path
-    and non-SIDI parameters to data "not expected to be relevant for users
-    other than the manufacturer". (A first version kept the repo in the path
-    and the commit in a plain `c` parameter, which put the trust anchor where
-    parsers may drop it.)
+    an empty path: `.1P` = the forge path, with `!<board>` for a repo with
+    several boards; `.2P` = the revision, `!`, then the commit. The stamp
+    script refuses `!` in a repo path, board or revision. Replaces the path
+    form of decision 10, since clause 5.1.1 puts a type-level link's data
+    elements in the query string and leaves the path and non-SIDI parameters
+    to data "not expected to be relevant for users other than the
+    manufacturer".
 
 ## Still open
 
@@ -466,7 +475,10 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
   committed in the source tree), so their hashes do not depend on who holds
   the path.
 - How the printed text block separates the board from the revision when a
-  repo has several boards (the URL settles it with `.1P`).
+  repo has several boards (the URL uses `!`).
+- Letter case in `.1P`: forge paths mix case (`feastorg/Slice_RLAY`), GitHub
+  ignores it but other forges may not, and Part 1's case rule (ILS-8) is not
+  in the preview.
 - The QR code's module size on silkscreen, its error-correction level, and
   the bevelled frame Part 2 asks for, from a test print.
 - Whether to apply to the MH10 Data Identifier Maintenance Committee for a
