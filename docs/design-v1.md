@@ -85,7 +85,8 @@ HTTP 400), and a repo is only there once it has been archived.
   workflows have no tag trigger, and
   bread-infra's ordering guide (`docs/jlc-ordering.md`) takes files from any
   CI run of the commit. One board shows the pattern by hand: `Loaf_x008`
-  release `g1-r1` (2026-11-28) carries `Loaf_x008-g1-r1-gerbers.zip`. Making
+  release `g1-r1` (2026-11-28) carries `Loaf_x008-g1-r1-gerbers.zip`; that
+  repo has no workflows, so it was made outside bread-infra's CI. Making
   it the rule needs a tag trigger in the board workflows, `contents: write`
   for releases, and an ordering rule.
 
@@ -198,20 +199,28 @@ resolver.
   the sha256 of each output file.
 - **Old outputs.** Each tag's fabrication outputs are attached to a release on
   whichever forge hosts the repo, and the manifest's sha256 lets anyone verify
-  a copy of those files from anywhere (a mirror, a maintainer's disk, a fab).
+  a copy of those files from anywhere (a mirror, a maintainer's disk, a fab)
+  against that manifest. The manifest is trusted only as far as whoever holds
+  the path (see Renames).
   bread-infra's Pages (`feastorg.github.io/<repo>/kibot/`) keep only the
   latest push and are not the archive. Rebuilding from the commit is not a
   substitute: two prototype runs of the same commit in the same image gave
-  different Gerber hashes, because each Gerber records its creation date;
-  with those lines removed, the files were identical.
+  different hashes. The board Gerbers and drill files differed only in their
+  creation-date lines. The panelised JLC Gerbers, which are what gets ordered,
+  also differed in object order, as did the panel board KiKit writes; their
+  geometry was identical (`gerberdiff geomdiff`: 0 changes).
 - **Renames.** Whoever holds a printed path controls what it serves, and a
   commit check cannot tell the original from a fork: a fork contains the
   original's commits, and GitHub serves them through the fork's URL, by
   7-character prefix too. So the board is the trust anchor. The QR code
-  carries the full SHA; the resolver fetches the source by that SHA from an
-  archive, whoever holds the path, and labels the path's manifest and outputs
-  as published by its current owner. A v1 text-only board has only the rule
-  below, and the spec says so. The rule: an org or user with printed boards
+  carries the full SHA. With it, the source shown is the right source
+  wherever it comes from: the forge at the path (an unrelated repo cannot hold
+  that SHA, and a fork shows the same tree) or, if the path no longer
+  resolves, an archive. The path's manifest and outputs are labelled as
+  published by its current owner; nothing on the board anchors the outputs
+  yet (still open). A v1 text-only board prints 7 characters, which an archive
+  will not take, so it has a git mirror or the manifest's full SHA, and the
+  rule below; the spec says so. The rule: an org or user with printed boards
   is not renamed or deleted, and a renamed repo's old name is not reused for a
   different project. It matters because a forge redirect is temporary: on
   GitHub a renamed
@@ -275,12 +284,15 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
 3. **QR code:** v1 stamps the text block only. The QR code, an IEC 61406-2
    type-level link with the bevelled frame, follows once the resolver serves
    pages, so no board carries a link that leads nowhere. It is the same on
-   every board, so it can be silkscreen; its size is to be measured.
+   every board, so it can be silkscreen; its size is to be measured. It also
+   carries the full SHA (decision 12), which depends on the open IEC 61406-2
+   syntax.
 4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration,
    including the snippets quoted here.
 5. **Independent of any one forge.** Nothing in the standard depends on a
    single forge or company: the host is always printed, the resolver is
-   static and movable, and outputs are verified by hash, not by location.
+   static and movable, and a copy of the outputs is checked by hash against
+   the manifest, not trusted for where it came from.
 6. **Stamp once, outside KiBot.** A stamp script runs before anything touches
    the tree; KiBot receives the value with `-E`. Dirty detection ignores only
    KiBot's own `OPENHPID` entry in `.kicad_pro`.
@@ -296,11 +308,13 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
     pattern it knows, a fallback page for unknown hosts, and a richer page
     from an optional manifest in the project's own repo.
 11. **Old outputs:** release assets per tag on the hosting forge, sha256 in the
-    manifest to verify copies; source recoverable by commit SHA from any
-    mirror or archive. A rebuild does not reproduce the same bytes.
+    manifest to verify copies; source recoverable by full SHA from any mirror
+    or archive (by the 7-character prefix only from a git mirror). A rebuild
+    does not reproduce the same bytes.
 12. **Renames:** the board is the trust anchor. The QR code carries the full
-    SHA, the resolver fetches source by it from an archive, and the path's
-    manifest and outputs are labelled as published by its current owner.
+    SHA, so the source shown is right whether it comes from the forge at the
+    path or, failing that, an archive; the path's manifest and outputs are
+    labelled as published by its current owner.
     Text-only v1 boards rely on the rule: no renaming or deleting an owner
     with printed boards, no reusing a renamed repo's old name. (Revised twice
     on 2026-12-11: a repo ID pinned in the manifest is unreachable after a
@@ -310,6 +324,9 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
 
 - The IEC 61406-2 parameter syntax and data identifiers, before the QR code.
 - Each supported forge's commit URL pattern.
+- Anchoring the outputs to the board or the commit (for example a manifest
+  committed in the source tree), so their hashes do not depend on who holds
+  the path.
 - How the resolver path marks the board, so nested groups and boards do not
   collide (`<host>/a/b/c/<sha>` could be repo `c` or board `c` of repo `b`),
   and the same separation in the printed text.
