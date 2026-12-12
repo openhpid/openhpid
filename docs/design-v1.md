@@ -286,13 +286,21 @@ resolver.
     commit, and GitLab paths allow only letters, digits, `_`, `-` and `.`
     (GitLab's docs); GitHub repo names are reported to allow the same set
     (community testing; no GitHub page states it). A self-hosted forge may
-    allow more, so the stamp script refuses a repo path, board or revision
-    containing `!`. A reader splits each value at its last `!`.
-  - The revision is written with each space replaced by `-` (`G3-r1` for the
-    title block's `G3 r1`): MH10.8.2 allows any UTF-8 after an identifier,
-    but a URL-encoded space (`%20`, or `+` to a form decoder) is easy to
-    mistype, and Part 1's character rules (ILS-7, Annex A) are not in the
-    preview.
+    allow more, so the stamp script must refuse a repo path containing `!`.
+    A reader splits each value at its last `!`; a `.2P` with no `!` holds a
+    revision and no commit.
+  - The board and revision are written in the URL with each character
+    outside `[A-Za-z0-9._-]` replaced by `-`, as the branch preview already
+    is (`G3-r1` for the title block's `G3 r1`). MH10.8.2 allows any UTF-8
+    after an identifier, but in a query a `+` decodes to a space, `&` ends
+    the value, `#` ends the query and `%` starts an escape, and Part 1's
+    character rules (ILS-7, Annex A) are not in the preview. The mapping
+    also removes any `!`.
+  - The URL is written as a literal string. A stock URL encoder would
+    escape `/` and `!` (`%2F`, `%21`), which decode to the same values but
+    make the URL 116 characters instead of 110.
+  - None of this is implemented: bread-infra v1.17.0's stamp script prints
+    only the text block.
 - **Static resolver, no sign-up.** A static page reads the parameters and
   sends the browser to that forge's page for the commit. It
   needs only static hosting, so it can move off GitHub Pages. It works on
@@ -304,8 +312,9 @@ resolver.
 - **QR size.** Encoded with the QR generator KiBot bundles (`qrcodegen`), the
   example URL (110 characters) needs version 7, 45 by 45 modules, at error
   correction M or better, and version 9, 53 by 53, at Q. With a 7-character
-  commit (77 characters) it is version 5, 37 by 37, at M, and version 7 at Q. (`qrcodegen` may
-  raise the level when the version has room, so "at M" means at least M.)
+  commit (77 characters) it is version 5, 37 by 37, at M, and version 7 at
+  Q. (`qrcodegen` may raise the level when the version has room, so "at M"
+  means at least M.)
   The printed size follows from the module size the silkscreen can hold,
   which needs a test print.
 - **Manifest, optional and in the project's repo.** A project that publishes an
@@ -461,8 +470,9 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
     rename, and a commit check passes for a fork.)
 13. **URL shape (2026-12-12):** all identity in IEC 61406-2 parameters with
     an empty path: `.1P` = the forge path, with `!<board>` for a repo with
-    several boards; `.2P` = the revision, `!`, then the commit. The stamp
-    script refuses `!` in a repo path, board or revision. Replaces the path
+    several boards; `.2P` = the revision, `!`, then the commit. Board and
+    revision map characters outside `[A-Za-z0-9._-]` to `-`; a repo path
+    containing `!` is refused. Replaces the path
     form of decision 10, since clause 5.1.1 puts a type-level link's data
     elements in the query string and leaves the path and non-SIDI parameters
     to data "not expected to be relevant for users other than the
@@ -476,6 +486,8 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
   the path.
 - How the printed text block separates the board from the revision when a
   repo has several boards (the URL uses `!`).
+- Building the URL in the stamp script: the character mapping, the `!`
+  refusal and the QR code itself (not implemented).
 - Letter case in `.1P`: forge paths mix case (`feastorg/Slice_RLAY`), GitHub
   ignores it but other forges may not, and Part 1's case rule (ILS-8) is not
   in the preview.
