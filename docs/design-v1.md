@@ -48,16 +48,18 @@ What it has to pin down: one commit of one repo, and which board in that repo
   the stamp and of the resolver path.
 - **Revision:** the hardware revision people talk about (FEAST: generation
   and board rev).
-- **Commit:** the source commit, printed short; the full SHA is in the
-  project's manifest.
+- **Commit:** the source commit. The text block prints 7 hex characters; the
+  QR code, when added, carries the full SHA (decision 12). A project's
+  manifest, if it publishes one, also lists full SHAs.
 
 The text block on the board (e.g. `github.com/feastorg/Slice_RLAY G3 r1 3049e3c`)
 must be enough to find the design with no resolver: the repo path is in it,
-and the commit can be looked up there. Because a git commit SHA is the same in
-every copy of a repo, the full SHA also finds the source in any mirror or
-archive. Software Heritage names a commit `swh:1:rev:<sha>` with its git SHA,
-though its documentation says that compatibility is "incidental and is not
-guaranteed", and a repo is only there once it has been archived.
+and the commit can be looked up there. A git commit SHA is the same in every
+copy of a repo, so the full SHA finds the source in any mirror or archive.
+Software Heritage names a commit `swh:1:rev:<sha>` with its git SHA, though
+its documentation says that compatibility is "incidental and is not
+guaranteed"; it needs the full 40 characters (a 7-character query returns
+HTTP 400), and a repo is only there once it has been archived.
 
 ### Stamp contents
 
@@ -80,10 +82,12 @@ guaranteed", and a repo is only there once it has been archived.
   test uniqueness; whatever builds the manifest, with full history, has to
   check for collisions (still open).
 - Policy: boards are ordered from tags. Nothing supports this yet: the board
-  workflows have no tag trigger, FEAST boards have no tags or releases, and
+  workflows have no tag trigger, and
   bread-infra's ordering guide (`docs/jlc-ordering.md`) takes files from any
-  CI run of the commit. It needs a tag trigger in the board workflows,
-  `contents: write` for releases, and an ordering rule.
+  CI run of the commit. One board shows the pattern by hand: `Loaf_x008`
+  release `g1-r1` (2026-11-28) carries `Loaf_x008-g1-r1-gerbers.zip`. Making
+  it the rule needs a tag trigger in the board workflows, `contents: write`
+  for releases, and an ordering rule.
 
 ### Stamping
 
@@ -198,15 +202,19 @@ resolver.
   bread-infra's Pages (`feastorg.github.io/<repo>/kibot/`) keep only the
   latest push and are not the archive. Rebuilding from the commit is not a
   substitute: two prototype runs of the same commit in the same image gave
-  different Gerber hashes, because each Gerber records its creation date, and
-  CI resolves libraries against KiCad-Master-Lib `main` unless pinned.
-- **Renames.** The printed commit is the identity check. A repo that now sits
-  at the printed path but is not the original will not contain that commit,
-  so the resolver says the commit is not found there and offers an archive
-  lookup by SHA, rather than showing the other repo as the design. The spec
-  adds a rule: an org or user with printed boards is not renamed or deleted,
-  and a renamed repo's old name is not reused for a different project. The
-  rule matters because a forge redirect is temporary: on GitHub a renamed
+  different Gerber hashes, because each Gerber records its creation date;
+  with those lines removed, the files were identical.
+- **Renames.** Whoever holds a printed path controls what it serves, and a
+  commit check cannot tell the original from a fork: a fork contains the
+  original's commits, and GitHub serves them through the fork's URL, by
+  7-character prefix too. So the board is the trust anchor. The QR code
+  carries the full SHA; the resolver fetches the source by that SHA from an
+  archive, whoever holds the path, and labels the path's manifest and outputs
+  as published by its current owner. A v1 text-only board has only the rule
+  below, and the spec says so. The rule: an org or user with printed boards
+  is not renamed or deleted, and a renamed repo's old name is not reused for a
+  different project. It matters because a forge redirect is temporary: on
+  GitHub a renamed
   repo's old name can be taken by anyone who can create repos under that
   owner, a renamed org's name is free at once and a deleted org's after 90
   days; on GitLab a redirect lasts until the old path is claimed.
@@ -280,7 +288,8 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
    Pull request builds stamp a placeholder. Boards are ordered from tags,
    which needs bread-infra work first (see "Which builds stamp").
 8. **Stamp contents:** one `${OPENHPID}` variable composed by the script from
-   repo path, title-block revision and SHA; committed default `UNSTAMPED`.
+   repo path, board (when a repo has several), title-block revision and SHA;
+   committed default `UNSTAMPED`.
 9. **Host always printed:** `github.com/owner/repo`, `codeberg.org/…`,
    `gitlab.com/group/sub/repo`.
 10. **Resolver:** path redirect with no sign-up on forges whose commit-URL
@@ -289,18 +298,21 @@ Recorded 2026-12-10 (1 to 4) and 2026-12-11 (5 to 12).
 11. **Old outputs:** release assets per tag on the hosting forge, sha256 in the
     manifest to verify copies; source recoverable by commit SHA from any
     mirror or archive. A rebuild does not reproduce the same bytes.
-12. **Renames:** the printed commit verifies the repo: if the repo at the
-    printed path lacks it, the resolver says so and offers an archive lookup.
-    The spec forbids renaming or deleting an owner with printed boards and
-    reusing a renamed repo's old name. (Revised 2026-12-11 from pinning the
-    repo ID in the manifest, which the resolver could not reach after a
-    rename.)
+12. **Renames:** the board is the trust anchor. The QR code carries the full
+    SHA, the resolver fetches source by it from an archive, and the path's
+    manifest and outputs are labelled as published by its current owner.
+    Text-only v1 boards rely on the rule: no renaming or deleting an owner
+    with printed boards, no reusing a renamed repo's old name. (Revised twice
+    on 2026-12-11: a repo ID pinned in the manifest is unreachable after a
+    rename, and a commit check passes for a fork.)
 
 ## Still open
 
 - The IEC 61406-2 parameter syntax and data identifiers, before the QR code.
 - Each supported forge's commit URL pattern.
-- That Software Heritage names a commit by its git SHA.
+- How the resolver path marks the board, so nested groups and boards do not
+  collide (`<host>/a/b/c/<sha>` could be repo `c` or board `c` of repo `b`),
+  and the same separation in the printed text.
 - The manifest's file name and format, and what builds it with full
   history so it can check short-SHA collisions.
 - What a local build or a manual (`workflow_dispatch`) run on another branch
