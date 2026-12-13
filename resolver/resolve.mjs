@@ -5,11 +5,24 @@
 //   .2P = <revision>[!<commit>]       e.g. G3-r1!23206aad51dd68467d18d4918cc16e40a11d7dee
 // Each value is split at its last "!".
 
-// Forges whose commit and repo URLs are known. Only these are redirected to; any other host gets a page.
+// Forges whose commit and repo URLs are known. Only their commit pages are redirected to; any other host,
+// and a link with no commit, gets a page. `shape` checks that the path is a repository and not another route
+// on the forge: GitHub and Codeberg repos are exactly owner/repo; GitLab nests groups, and no GitLab path
+// segment starts with "-", which rules out its "/-/" routes.
+const OWNER_REPO = (segs) => segs.length === 2;
 export const FORGES = {
-  "github.com": { repo: (p) => `https://github.com/${p}`, commit: (p, c) => `https://github.com/${p}/commit/${c}` },
-  "gitlab.com": { repo: (p) => `https://gitlab.com/${p}`, commit: (p, c) => `https://gitlab.com/${p}/-/commit/${c}` },
+  "github.com": {
+    shape: OWNER_REPO,
+    repo: (p) => `https://github.com/${p}`,
+    commit: (p, c) => `https://github.com/${p}/commit/${c}`,
+  },
+  "gitlab.com": {
+    shape: (segs) => segs.length >= 2 && segs.every((x) => !x.startsWith("-")),
+    repo: (p) => `https://gitlab.com/${p}`,
+    commit: (p, c) => `https://gitlab.com/${p}/-/commit/${c}`,
+  },
   "codeberg.org": {
+    shape: OWNER_REPO,
     repo: (p) => `https://codeberg.org/${p}`,
     commit: (p, c) => `https://codeberg.org/${p}/commit/${c}`,
   },
@@ -60,6 +73,9 @@ export function parseFields(p1, p2) {
   if (parts.length < 2 || !parts.every((s) => SEGMENT.test(s) && s !== "." && s !== "..")) {
     return { ok: false, error: "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'." };
   }
+  if (FORGES[host] && !FORGES[host].shape(parts)) {
+    return { ok: false, error: `"${host}/${parts.join("/")}" is not a repository path on ${host}.` };
+  }
   if (board && !FIELD.test(board)) return { ok: false, error: "The board name has characters outside A-Z a-z 0-9 . _ -." };
   const [revision, commit] = splitLast(p2);
   if (revision && !FIELD.test(revision)) {
@@ -69,27 +85,38 @@ export function parseFields(p1, p2) {
   return { ok: true, host, path: parts.join("/"), board, revision, commit };
 }
 
-// The text block printed on a board: "<forge path>[ <board>] <revision...> <commit>", e.g.
-// "github.com/feastorg/Slice_RLAY G3 r1 3049e3c". The first word is the path, the last the commit;
-// a board is not told apart from a multi-word revision, so it is folded into the revision.
+// The text block printed on a board: "<forge path>[ <board>] <revision...> <commit>[+dirty]", e.g.
+// "github.com/feastorg/Slice_RLAY G3 r1 3049e3c". The first word is the path. The last word is the commit only
+// when a revision comes before it, so "path 20261213" is a revision. A board is not told apart from a
+// multi-word revision, so it is folded into the revision. "+dirty" marks a build from uncommitted changes.
 export function parseTextBlock(text) {
   const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length < 2) return { ok: false, error: "Type the whole line: repository, revision and commit." };
-  const path = words[0].replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  if (!words.length) return { ok: false, error: "Type the line printed on the board." };
+  const path = words[0]
+    .replace(/^https?:\/\//, "")
+    .replace(/\/+$/, "")
+    .replace(/\.git$/, "");
   const last = words[words.length - 1].toLowerCase();
-  const hasCommit = COMMIT.test(last);
-  const rev = words.slice(1, hasCommit ? -1 : undefined).join("-").replace(/[^A-Za-z0-9._-]/g, "-");
-  return parseFields(path, hasCommit ? `${rev}!${last}` : rev);
+  const dirty = last.endsWith("+dirty");
+  const sha = dirty ? last.slice(0, -"+dirty".length) : last;
+  const hasCommit = words.length >= 3 && COMMIT.test(sha);
+  const rev = words
+    .slice(1, hasCommit ? -1 : undefined)
+    .join("-")
+    .replace(/[^A-Za-z0-9._-]/g, "-");
+  const r = parseFields(path, hasCommit ? `${rev}!${sha}` : rev);
+  return r.ok && hasCommit && dirty ? { ...r, dirty: true } : r;
 }
 
-// Where a parsed link leads. Returns { redirect, links }: redirect is a URL only for a known forge.
+// Where a parsed link leads. Returns { redirect, links }: redirect is a URL only for a commit on a known
+// forge.
 export function target(r) {
   const forge = FORGES[r.host];
   const swh = r.commit && r.commit.length === 40 ? `https://archive.softwareheritage.org/swh:1:rev:${r.commit}` : null;
   const swhSearch = `https://archive.softwareheritage.org/browse/search/?q=${encodeURIComponent(`${r.host}/${r.path}`)}`;
   if (forge) {
     const url = r.commit ? forge.commit(r.path, r.commit) : forge.repo(r.path);
-    return { redirect: url, links: { forge: url, repo: forge.repo(r.path), swh, swhSearch } };
+    return { redirect: r.commit ? url : null, links: { forge: url, repo: forge.repo(r.path), swh, swhSearch } };
   }
   return { redirect: null, links: { forge: null, repo: `https://${r.host}/${r.path}`, swh, swhSearch } };
 }

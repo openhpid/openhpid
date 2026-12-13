@@ -13,10 +13,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -32,14 +28,20 @@ jobs:
       contents: read
       pages: write
       id-token: write
+    # Deploys only: test runs on pull requests never queue behind or cancel a deploy.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
+      # Only the page's own files are published, not the tests or the README.
+      - run: mkdir _site && cp resolver/index.html resolver/app.mjs resolver/resolve.mjs _site/
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: resolver
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
