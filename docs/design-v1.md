@@ -183,8 +183,8 @@ ID can extend what FEAST boards print today rather than add a second block.
 
 ## Implementation: FEAST, bread-infra v1.17.0
 
-Released 2026-12-12. The public repos name the feature only "the source stamp";
-they do not mention this design.
+Released 2026-12-12. In FEAST's repos the feature is called "the source
+stamp".
 
 - **Where:** bread-infra #142 (`6e03629`): `scripts/source_stamp.py`, a stamp
   step in the ERC, DRC and Fab jobs of `kibot-ci.yml`, and the Makefile and

@@ -1,0 +1,50 @@
+name: Resolver
+
+# Tests the resolver on every push and pull request, and publishes resolver/ to GitHub Pages
+# (id.openhpid.org) from main.
+on:
+  push:
+    branches: [main]
+    paths: ["resolver/**", ".github/workflows/pages.yml"]
+  pull_request:
+    paths: ["resolver/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: node --test resolver/resolve.test.mjs
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Deploys only: test runs on pull requests never queue behind or cancel a deploy.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      # Only the page's own files are published, not the tests or the README.
+      - run: |
+          mkdir _site
+          cp resolver/index.html _site/
+          find resolver -maxdepth 1 -name '*.mjs' ! -name '*.test.mjs' -exec cp {} _site/ \;
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
