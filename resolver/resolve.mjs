@@ -1,8 +1,8 @@
 // OpenHPID resolver logic (docs/design-v1.md, decisions 10 and 13). Pure functions: no DOM, no network.
 //
 // A link carries the design in two IEC 61406-2 parameters:
-//   .1P = <forge path>[!<board>]      e.g. github.com/feastorg/Slice_RLAY
-//   .2P = <revision>[!<commit>]       e.g. G3-r1!23206aad51dd68467d18d4918cc16e40a11d7dee
+//   .1P = <forge path>[!<board>]      e.g. github.com/example/board
+//   .2P = <revision>[!<commit>]       e.g. B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
 // Each value is split at its last "!".
 
 // Forges whose commit and repo URLs are known. Only their commit pages are redirected to; any other host,
@@ -87,7 +87,7 @@ export function parseFields(p1, p2) {
 }
 
 // The text block printed on a board: "<forge path>[ <board>] <revision...> <commit>[+dirty]", e.g.
-// "github.com/feastorg/Slice_RLAY G3 r1 3049e3c". The first word is the path. The last word is the commit only
+// "github.com/example/board B 1a2b3c4". The first word is the path. The last word is the commit only
 // when a revision comes before it, so "path 20261213" is a revision. A board is not told apart from a
 // multi-word revision, so it is folded into the revision. "+dirty" marks a build from uncommitted changes.
 export function parseTextBlock(text) {
