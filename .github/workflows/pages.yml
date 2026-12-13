@@ -1,13 +1,13 @@
 name: Resolver
 
-# Tests the resolver on every push and pull request, and publishes resolver/ to GitHub Pages
-# (id.openhpid.org) from main.
+# Tests the OpenHPID Go package and its WebAssembly build on every push and pull request, and publishes the
+# resolver page with the WebAssembly module to GitHub Pages (id.openhpid.org) from main.
 on:
   push:
     branches: [main]
-    paths: ["resolver/**", ".github/workflows/pages.yml"]
+    paths: ["go.mod", "justfile", "link/**", "cmd/resolver-wasm/**", "testdata/**", "resolver/**", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["resolver/**", ".github/workflows/pages.yml"]
+    paths: ["go.mod", "justfile", "link/**", "cmd/resolver-wasm/**", "testdata/**", "resolver/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: node --test resolver/resolve.test.mjs
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: GOOS=js GOARCH=wasm go vet ./cmd/resolver-wasm
+      - run: go test ./...
+      # The artifact the page loads, checked against the same conformance vectors.
+      - run: GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o resolver.wasm ./cmd/resolver-wasm
+      - run: node cmd/resolver-wasm/conformance_test.mjs resolver.wasm
 
   deploy:
     needs: test
@@ -37,12 +46,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
       - uses: actions/configure-pages@v5
-      # Only the page's own files are published, not the tests or the README.
       - run: |
           mkdir _site
-          cp resolver/index.html _site/
-          find resolver -maxdepth 1 -name '*.mjs' ! -name '*.test.mjs' -exec cp {} _site/ \;
+          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o _site/resolver.wasm ./cmd/resolver-wasm
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" _site/
+          cp resolver/index.html resolver/app.mjs _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

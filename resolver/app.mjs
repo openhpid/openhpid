@@ -1,5 +1,5 @@
-// The resolver page: reads the link, shows what it names, and opens the commit on a known forge.
-import { linkFor, parseQuery, parseTextBlock, target } from "./resolve.mjs";
+// The resolver page. It loads the OpenHPID link package, compiled from Go to WebAssembly (cmd/resolver-wasm), and
+// renders what it returns. Every rule (parsing, checks, where a link leads) is decided in Go; this file only draws.
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,36 +35,86 @@ function show(r, redirectNow) {
     dl.hidden = ul.hidden = true;
     return;
   }
-  const t = target(r);
   row(dl, "Repository", `${r.host}/${r.path}`);
   row(dl, "Board", r.board);
   row(dl, "Revision", r.revision);
   row(dl, "Commit", r.commit ? (r.dirty ? `${r.commit} (built with uncommitted changes)` : r.commit) : "none given");
-  link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", t.links.forge || t.links.repo);
-  if (t.links.forge) link(ul, "The repository", t.links.repo);
-  link(ul, "The commit in Software Heritage's archive", t.links.swh);
-  link(ul, "The repository in Software Heritage's archive", t.links.swhSearch);
+  link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", r.links.forge || r.links.repo);
+  if (r.links.forge) link(ul, "The repository", r.links.repo);
+  link(ul, "The commit in Software Heritage's archive", r.links.swh);
+  link(ul, "The repository in Software Heritage's archive", r.links.swhSearch);
   dl.hidden = ul.hidden = false;
   $("title").textContent = r.commit ? "Design found" : "Repository found";
   $("status").className = "soft";
-  if (t.redirect && redirectNow) {
+  if (r.redirect && redirectNow) {
     $("status").textContent = "Opening it on its forge…";
-    location.replace(t.redirect);
-  } else if (t.redirect) {
+    location.replace(r.redirect);
+  } else if (r.redirect) {
     $("status").textContent = "Open it on its forge below.";
-  } else if (t.links.forge) {
+  } else if (r.links.forge) {
     $("status").textContent = "No commit was given, so this is the repository, not a particular design. Open it below.";
   } else {
     $("status").textContent = `${r.host} is not a forge this resolver knows, so it is not opened automatically. Check the link before following it.`;
   }
 }
 
-if (location.search) show(parseQuery(location.search), true);
+async function load() {
+  const go = new globalThis.Go();
+  const res = await fetch("resolver.wasm");
+  if (!res.ok) throw new Error(`resolver.wasm could not be loaded (HTTP ${res.status})`);
+  // Streaming compilation needs the application/wasm type; a host that serves another compiles from the bytes.
+  const streamable = (res.headers.get("content-type") || "").startsWith("application/wasm");
+  const module = streamable
+    ? await WebAssembly.instantiateStreaming(res, go.importObject)
+    : await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
+  go.run(module.instance);
+  if (!globalThis.openhpid) throw new Error("the resolver module did not start");
+  return globalThis.openhpid;
+}
 
-$("lookup").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const r = parseTextBlock($("text").value);
-  show(r, false);
-  // A dirty stamp is not shown as a link: the link has no place for "dirty" and would read as a clean commit.
-  if (r.ok && !r.dirty) history.replaceState(null, "", linkFor(r).replace("https://id.openhpid.org/", location.pathname));
-});
+// Without the module, show the link's raw values as text, unchecked, so a printed link still names its design.
+function showRaw(error) {
+  $("title").textContent = "The resolver could not start";
+  $("status").textContent = `${error.message}. The link's values are shown as written, unchecked and not opened.`;
+  $("status").className = "bad";
+  // Keys are compared as written, as the Go parser does, so "%2E1P" is not read as ".1P".
+  const raw = (name) => {
+    for (const part of location.search.replace(/^\?/, "").split("&")) {
+      const eq = part.indexOf("=");
+      if ((eq < 0 ? part : part.slice(0, eq)) !== name) continue;
+      const value = eq < 0 ? "" : part.slice(eq + 1);
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    }
+    return null;
+  };
+  const dl = $("fields");
+  dl.replaceChildren();
+  row(dl, "Repository (.1P)", raw(".1P"));
+  row(dl, "Revision and commit (.2P)", raw(".2P"));
+  dl.hidden = !dl.childElementCount;
+  $("links").hidden = true;
+}
+
+let api;
+try {
+  if (location.search) $("status").textContent = "Reading the link…";
+  api = await load();
+} catch (e) {
+  showRaw(e);
+}
+
+if (api) {
+  if (location.search) show(api.parseQuery(location.search), true);
+  else $("status").textContent = "Finds the design a board was made from: its repository and commit.";
+  $("lookup").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = api.parseTextBlock($("text").value);
+    show(r, false);
+    // A dirty stamp is not shown as a link: the link has no place for "dirty" and would read as a clean commit.
+    if (r.ok && !r.dirty) history.replaceState(null, "", r.link.replace(api.base, location.pathname));
+  });
+}
