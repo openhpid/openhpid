@@ -11,14 +11,20 @@
 # Testing is the default, so a build command that forgets an option still tests.
 set -eu
 cd "$(dirname "$0")/.."
+if [ $# -gt 1 ]; then
+  echo "build.sh: one argument at most (none, or --no-test)" >&2
+  exit 2
+fi
 case "${1:-}" in
 "") test_too=true ;;
 --no-test) test_too=false ;;
 *) echo "build.sh: unknown argument '$1' (give none to check and build, or --no-test to build only)" >&2; exit 2 ;;
 esac
 if $test_too; then
-  # gofmt from the same toolchain as go: a GOTOOLCHAIN switch re-executes go, not a gofmt found on PATH.
-  unformatted=$("$(go env GOROOT)/bin/gofmt" -l .)
+  # gofmt from the same toolchain as go: a GOTOOLCHAIN switch re-executes go, not a gofmt found on PATH. GOROOT is
+  # read on its own line so that set -e stops the build if go cannot report it.
+  goroot=$(go env GOROOT)
+  unformatted=$("$goroot/bin/gofmt" -l .)
   if [ -n "$unformatted" ]; then
     echo "build.sh: not gofmt-formatted: $unformatted" >&2
     exit 1

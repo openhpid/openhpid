@@ -15,7 +15,7 @@ test: wasm
     go test ./...
     node cmd/resolver-wasm/conformance_test.mjs _site/resolver.wasm
 
-# Build id.openhpid.org into _site/, as Cloudflare Pages and the Pages workflow do
+# Build id.openhpid.org into _site/ without the checks, as the Pages deploy job does (just test runs them)
 wasm:
     sh resolver/build.sh --no-test
 
