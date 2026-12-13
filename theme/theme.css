@@ -95,7 +95,6 @@ th, td { text-align: left; padding: var(--s-2); border-bottom: 1px solid var(--l
 th { font-weight: 600; }
 .soft { color: var(--soft); }
 .bad { color: var(--bad); }
-.full { flex-basis: 100%; }
 .mono { font-family: var(--mono); }
 [hidden] { display: none !important; }
 

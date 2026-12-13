@@ -6,10 +6,14 @@
 # run it too.
 set -eu
 cd "$(dirname "$0")/.."
-test_too=false
-if [ "${1:-}" = test ]; then
-  test_too=true
-  unformatted=$(gofmt -l .)
+case "${1:-}" in
+test) test_too=true ;;
+"") test_too=false ;;
+*) echo "build.sh: unknown argument '$1' (use 'test', or nothing to build without tests)" >&2; exit 2 ;;
+esac
+if $test_too; then
+  # gofmt from the same toolchain as go: a GOTOOLCHAIN switch re-executes go, not a gofmt found on PATH.
+  unformatted=$("$(go env GOROOT)/bin/gofmt" -l .)
   if [ -n "$unformatted" ]; then
     echo "build.sh: not gofmt-formatted: $unformatted" >&2
     exit 1
