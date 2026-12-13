@@ -1,7 +1,9 @@
 package mark
 
 import (
+	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"rsc.io/qr/coding"
@@ -122,6 +124,53 @@ func TestEncodeChoosesMask(t *testing.T) {
 		}
 		if s := penalty(got.Size, got.Black); s != least {
 			t.Errorf("level %v: chosen mask scores %d, the best of 8 scores %d", l, s, least)
+		}
+	}
+}
+
+// TestSVG checks the SVG mark: a viewBox of the code plus Border modules a side, the frame outline from Frame, and
+// module runs that cover exactly the dark modules.
+func TestSVG(t *testing.T) {
+	code, err := Encode("https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4", coding.Q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := code.Size
+	svg := SVG(code, `a <title> & "quote"`)
+	if want := fmt.Sprintf(`viewBox="%d %d %d %d"`, -Border, -Border, n+2*Border, n+2*Border); !strings.Contains(svg, want) {
+		t.Errorf("no %s", want)
+	}
+	if !strings.Contains(svg, "&lt;title&gt; &amp; &#34;quote&#34;") {
+		t.Error("title not escaped")
+	}
+	outer, inner := Frame(n)
+	if !strings.Contains(svg, `d="`+path(outer)+path(inner)+`"`) {
+		t.Error("frame outline differs from Frame")
+	}
+	// Replay the module runs "M<x> <y>h<w>v1h-<w>Z" and compare them with the bitmap.
+	modules := svg[strings.LastIndex(svg, `d="`)+3:]
+	modules = modules[:strings.Index(modules, `"`)]
+	got := make([][]bool, n)
+	for i := range got {
+		got[i] = make([]bool, n)
+	}
+	for _, run := range strings.Split(strings.TrimSuffix(modules, "Z"), "Z") {
+		var x, y, w, w2 int
+		if _, err := fmt.Sscanf(run, "M%d %dh%dv1h-%d", &x, &y, &w, &w2); err != nil || w != w2 {
+			t.Fatalf("bad run %q: %v", run, err)
+		}
+		for i := x; i < x+w; i++ {
+			if got[y][i] {
+				t.Fatalf("module %d,%d drawn twice", i, y)
+			}
+			got[y][i] = true
+		}
+	}
+	for y := range n {
+		for x := range n {
+			if got[y][x] != code.Black(x, y) {
+				t.Fatalf("module %d,%d: drawn %v, dark %v", x, y, got[y][x], code.Black(x, y))
+			}
 		}
 	}
 }

@@ -9,6 +9,8 @@ The **Open Hardware Provenance Identifier** (OpenHPID) is a mark on an open-hard
 - `testdata/conformance/`: cases any implementation must reproduce.
 - `cmd/resolver-wasm/`: the `link` package compiled to WebAssembly for the resolver page.
 - `resolver/`: the resolver page served at `id.openhpid.org`.
+- `mark/`: the QR mark: mask-selecting QR encoding and the IEC 61406-2 bevelled frame, shared by the tools below.
+- `cmd/mark/`: writes the mark for a link as SVG (`go run ./cmd/mark '<link>'`).
 - `cmd/coupon/`: writes Gerber files for a QR test coupon (`just coupon`), to measure which module size and
   polarity a fab's silkscreen holds.
 
