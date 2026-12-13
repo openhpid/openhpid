@@ -4,4 +4,4 @@ The **Open Hardware Provenance Identifier** (OpenHPID) is a mark on an open-hard
 
 ## License
 
-The specification and other documentation are licensed under [CC BY 4.0](LICENSE-CC-BY-4.0). Code and configuration (tooling, KiBot snippets, the resolver generator) are licensed under [MIT](LICENSE-MIT).
+The specification and other documentation are licensed under [CC BY 4.0](LICENSE-CC-BY-4.0). Code and configuration (the resolver, tooling and snippets) are licensed under [MIT](LICENSE-MIT).

@@ -5,7 +5,7 @@ The static page behind `id.openhpid.org` (`docs/design-v1.md`, decisions 10 and 
 A link carries the design in two IEC 61406-2 parameters:
 
 ```
-https://id.openhpid.org/?.1P=github.com/feastorg/Slice_RLAY&.2P=G3-r1!23206aad51dd68467d18d4918cc16e40a11d7dee
+https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
 ```
 
 - `.1P` is the forge path, followed by `!<board>` when the repo holds several boards.
