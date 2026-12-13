@@ -1,0 +1,41 @@
+# docs.openhpid.org. Built with Hugo (version pinned with the Cloudflare HUGO_VERSION) and indexed with Pagefind;
+# see site-docs/build.sh. The spec is mounted from docs/, and the theme and icon from theme/, at the commit being
+# built, so neither is ever copied.
+baseURL = "https://docs.openhpid.org/"
+locale = "en"
+title = "OpenHPID docs"
+disableKinds = ["taxonomy", "term", "rss"]
+enableRobotsTXT = false
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+# Chroma's highlighting writes inline styles, which the CSP (style-src 'self') blocks; code is shown unhighlighted.
+[markup.highlight]
+  codeFences = false
+
+[[module.mounts]]
+  source = "content"
+  target = "content"
+
+# The draft spec, read from the repo's docs/ at this commit. docs/adopters/ is not published: the site names no
+# adopter.
+[[module.mounts]]
+  source = "../docs/design-v1.md"
+  target = "content/spec/_index.md"
+
+[[module.mounts]]
+  source = "static"
+  target = "static"
+
+[[module.mounts]]
+  source = "../theme/theme.css"
+  target = "static/theme.css"
+
+[[module.mounts]]
+  source = "../theme/logo/icon-dash.svg"
+  target = "static/icon.svg"
+
+[[module.mounts]]
+  source = "layouts"
+  target = "layouts"
