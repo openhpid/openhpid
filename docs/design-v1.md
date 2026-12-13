@@ -127,7 +127,7 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     - The mapping also removes any `!`.
   - **Literal string.** The URL is written as a literal string. A stock URL encoder would escape `/` and
     `!` (`%2F`, `%21`), which decode to the same values but lengthen the URL: 106 characters instead of
-    100 for the example.
+    100 for the example. DIN SPEC 91406 Req. 5.2 also forbids %-encoding a reserved character.
 - **Static resolver, no sign-up** (`../resolver/`).
   - It reads the parameters and sends the browser to the forge's page for the commit.
   - It needs only static hosting, so it can move between hosts.
@@ -222,10 +222,13 @@ German specification covering the same ground as IEC 61406-1, gives the string a
 (Requirements 4 and 5.1 to 5.4), clause 5.2 (Req. 6), clause 5.3 (Req. 7 to 14) and clause 5.4 (Req. 15
 and 16). Both were read in full; neither is reproduced here.
 
-- **The string (DIN Req. 4 and 5.1 to 5.4):** a URL under RFC 3986, in ASCII, with upper case only in the
-  path, query and fragment. It should be at most 100 characters unless more is necessary, and must not
-  exceed 255. The example URL, with the full commit and a 24-character forge path, is exactly 100; a
-  longer path goes past 100, which the "unless necessary" allows.
+- **The string (DIN Req. 4 and 5.1 to 5.4):** a URL under RFC 3986, with upper case only in the path,
+  query and fragment. Its characters are only RFC 3986's reserved and unreserved ones. A reserved
+  character is used only for the purpose RFC 3986 reserves it for, and never %-encoded. The URL should be
+  at most 100 characters unless the maker judges more absolutely necessary, and must not exceed 255. The
+  example URL, with the full commit and a 24-character forge path, is exactly 100. A longer forge path
+  takes it past 100, an exception the project has to justify: the path and the full commit are the
+  identity.
 - **Content (Req. 6):** the code holds the URL as plain text and nothing else.
 - **Symbology (Req. 7):** only 2D codes standardized by ISO/IEC for at least 4 years, which include QR
   (ISO/IEC 18004) and Data Matrix (ISO/IEC 16022). v1 uses QR.
@@ -241,7 +244,8 @@ and 16). Both were read in full; neither is reproduced here.
   - at least 4 modules (X) between the code and the straight sides of the frame;
   - the lower-right corner cut by a diagonal, open at the corner. Y = 6 modules is measured on the inner
     edges: the inner edge of each side runs on until 6 modules short of where the inner edge of the
-    other side would meet it. The diagonal therefore cuts into the quiet zone, which DIN Req. 13 allows.
+    other side would meet it. At X = 4 the diagonal cuts into the quiet zone, as IEC Figure 1 draws it
+    (DIN Req. 13 allows the same for the item-level triangle).
   - The item-level frame fills that corner with a solid triangle instead. An OpenHPID mark never uses
     it: that frame claims each board carries a unique identifier.
 - **Polarity (Req. 15 and 16):** dark modules on a light field. On a dark background, a light border 1
@@ -345,12 +349,20 @@ project-specific terms 2026-12-13.
   Part 1's case rule (ILS-8) is not in the preview.
 - **The QR mark on a board:** the module size, error-correction level and polarity a fab's silkscreen
   holds, measured on a test coupon against the rules in "The QR mark". Below 0.35 mm departs from DIN
-  SPEC 91406 Req. 8, which allows it only when the board has no room.
-- **"--" in a revision (DIN Req. 5.4):** Req. 5.4 forbids character combinations given a special
-  meaning by another RFC, with punycode's "--" as its example. Mapping a revision's other characters to
-  "-" can produce "--" in `.2P`. Whether that applies outside a host name is unsettled.
+  SPEC 91406 Req. 8, which allows it only when the board has no room and the code can still be made in
+  good quality.
+- **Reserved characters as data (DIN Req. 5.2 and 5.4):**
+  - Req. 5.2 limits a reserved character to the purpose RFC 3986 reserves it for. The URL puts `/`
+    inside `.1P` and `!` inside both values. RFC 3986 lets a query hold `/` as data (3.4), and reserves
+    sub-delimiters such as `!` for delimiting data within a component (2.2). Read that way, both are
+    within their purpose; DIN gives no ruling.
+  - Req. 5.4 forbids character combinations given a special meaning by another RFC. Its example is
+    punycode, whose special meaning attaches to `xn--` at the start of a host label. Mapping a
+    revision's other characters to "-" can produce "--" in `.2P`, which is not in a host. The reading
+    that 5.4 does not reach it is likely but unconfirmed.
 - **The published Part 2 text:** clause 8 was read from a translation of the final draft. Its Figure 1
-  uses the same X, Y and Z as DIN SPEC 91406 Figure 6, apart from the corner (and X ≥ 4 where DIN gives 4). Confirm against IEC 61406-2:2024 when a copy
+  uses the same X, Y and Z as DIN SPEC 91406 Figure 6, apart from the corner (and X ≥ 4 where DIN
+  gives 4). Confirm against IEC 61406-2:2024 when a copy
   is at hand.
 - **A data identifier for the commit:** whether to apply to the MH10 Data Identifier Maintenance
   Committee for a new identifier for a source revision (a VCS commit), so the commit need not share `2P`
