@@ -31,4 +31,6 @@ node --test resolver/resolve.test.mjs
 
 ## Hosting
 
-Any static host that serves these three files with JavaScript modules works. The page needs no server code. A link stays valid as long as `id.openhpid.org` serves the page.
+`.github/workflows/pages.yml` runs the tests on every pull request and push. On `main` it publishes this folder to GitHub Pages. The custom domain `id.openhpid.org` is set in the repository's Pages settings, with a DNS `CNAME` record pointing `id` at `openhpid.github.io`. A custom workflow ignores any `CNAME` file.
+
+Any static host that serves these three files with JavaScript modules would also work, since the page needs no server code. A printed link stays valid as long as `id.openhpid.org` serves the page.
