@@ -33,3 +33,24 @@ func TestRun(t *testing.T) {
 		}
 	}
 }
+
+// TestWebMark checks that the mark on openhpid.org (web/mark.svg) is what this command draws for the example link,
+// so the page cannot drift from the mark's definition. Regenerate it with the command in the failure message.
+func TestWebMark(t *testing.T) {
+	const example = "https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"
+	out := filepath.Join(t.TempDir(), "mark.svg")
+	if err := run([]string{example}, "Q", out); err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile("../../web/mark.svg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(want) {
+		t.Errorf("web/mark.svg is out of date: go run ./cmd/mark -o web/mark.svg '%s'", example)
+	}
+}

@@ -17,8 +17,9 @@
 coverage.*
 /resolver.wasm
 
-# Pages build output (the workflow assembles it in CI).
+# Site build output (the Pages workflow and Cloudflare Pages assemble these).
 /_site/
+/_out/
 
 # Generated test coupons and other generated fabrication files.
 /out/

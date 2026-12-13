@@ -26,6 +26,10 @@ wasm:
 coupon:
     go run ./cmd/coupon -o out/coupon
 
+# Assemble openhpid.org into _out/, as the Cloudflare Pages build does
+web:
+    sh web/build.sh
+
 # Format the Go code (mutates the tree)
 fmt:
     gofmt -w .
