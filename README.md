@@ -9,6 +9,8 @@ The **Open Hardware Provenance Identifier** (OpenHPID) is a mark on an open-hard
 - `testdata/conformance/`: cases any implementation must reproduce.
 - `cmd/resolver-wasm/`: the `link` package compiled to WebAssembly for the resolver page.
 - `resolver/`: the resolver page served at `id.openhpid.org`.
+- `cmd/coupon/`: writes Gerber files for a QR test coupon (`just coupon`), to measure which module size and
+  polarity a fab's silkscreen holds.
 
 `just check` and `just test` run what CI runs, plus golangci-lint when it is installed. `refs/` is ignored, for local reference documents that are not ours to publish.
 

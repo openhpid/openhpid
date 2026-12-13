@@ -22,6 +22,10 @@ wasm:
     cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" _site/
     cp resolver/index.html resolver/app.mjs _site/
 
+# Write the QR test coupon's Gerber files to out/coupon/
+coupon:
+    go run ./cmd/coupon -o out/coupon
+
 # Format the Go code (mutates the tree)
 fmt:
     gofmt -w .
