@@ -1,8 +1,8 @@
 # OpenHPID v1: design notes
 
 Status: working draft, 2026-12-13. It supersedes the token design in `spec-notes.md` at the repo root,
-which stays as the record of the first idea. How individual projects implement it is in `adopters/`; the
-first adopter is FEAST (`adopters/feast.md`).
+which stays as the record of the first idea. How individual projects implement it is in `docs/adopters/` in the
+repository.
 
 ## Goal
 
@@ -152,8 +152,8 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     maintainer's disk, a fab) against that manifest.
   - The manifest is trusted only as far as whoever holds the path (see Renames).
   - Rebuilding from the commit is not a substitute. Gerber files record their creation date, and
-    panelizers may reorder objects, so a rebuild matches in geometry but not in bytes (measured:
-    `adopters/feast.md`).
+    panelizers may reorder objects, so a rebuild matches in geometry but not in bytes (measured in an
+    adopter's builds; see `docs/adopters/` in the repository).
 - **Renames.** Whoever holds a printed path controls what it serves, and a commit check cannot tell the
   original from a fork: a fork contains the original's commits, and GitHub serves them through the
   fork's URL, by 7-character prefix too.
