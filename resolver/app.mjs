@@ -1,5 +1,5 @@
-// The resolver page: reads the link, shows what it names, and opens the commit on a known forge.
-import { linkFor, parseQuery, parseTextBlock, target } from "./resolve.mjs";
+// The resolver page. It loads the OpenHPID link package, compiled from Go to WebAssembly (cmd/resolver-wasm), and
+// renders what it returns. Every rule (parsing, checks, where a link leads) is decided in Go; this file only draws.
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,36 +35,62 @@ function show(r, redirectNow) {
     dl.hidden = ul.hidden = true;
     return;
   }
-  const t = target(r);
   row(dl, "Repository", `${r.host}/${r.path}`);
   row(dl, "Board", r.board);
   row(dl, "Revision", r.revision);
   row(dl, "Commit", r.commit ? (r.dirty ? `${r.commit} (built with uncommitted changes)` : r.commit) : "none given");
-  link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", t.links.forge || t.links.repo);
-  if (t.links.forge) link(ul, "The repository", t.links.repo);
-  link(ul, "The commit in Software Heritage's archive", t.links.swh);
-  link(ul, "The repository in Software Heritage's archive", t.links.swhSearch);
+  link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", r.links.forge || r.links.repo);
+  if (r.links.forge) link(ul, "The repository", r.links.repo);
+  link(ul, "The commit in Software Heritage's archive", r.links.swh);
+  link(ul, "The repository in Software Heritage's archive", r.links.swhSearch);
   dl.hidden = ul.hidden = false;
   $("title").textContent = r.commit ? "Design found" : "Repository found";
   $("status").className = "soft";
-  if (t.redirect && redirectNow) {
+  if (r.redirect && redirectNow) {
     $("status").textContent = "Opening it on its forge…";
-    location.replace(t.redirect);
-  } else if (t.redirect) {
+    location.replace(r.redirect);
+  } else if (r.redirect) {
     $("status").textContent = "Open it on its forge below.";
-  } else if (t.links.forge) {
+  } else if (r.links.forge) {
     $("status").textContent = "No commit was given, so this is the repository, not a particular design. Open it below.";
   } else {
     $("status").textContent = `${r.host} is not a forge this resolver knows, so it is not opened automatically. Check the link before following it.`;
   }
 }
 
-if (location.search) show(parseQuery(location.search), true);
+async function load() {
+  const go = new globalThis.Go();
+  let module;
+  try {
+    module = await WebAssembly.instantiateStreaming(fetch("resolver.wasm"), go.importObject);
+  } catch {
+    // A host that does not serve application/wasm cannot stream; compile from the bytes instead.
+    const res = await fetch("resolver.wasm");
+    module = await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
+  }
+  go.run(module.instance);
+  if (!globalThis.openhpid) throw new Error("the resolver module did not start");
+  return globalThis.openhpid;
+}
 
-$("lookup").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const r = parseTextBlock($("text").value);
-  show(r, false);
-  // A dirty stamp is not shown as a link: the link has no place for "dirty" and would read as a clean commit.
-  if (r.ok && !r.dirty) history.replaceState(null, "", linkFor(r).replace("https://id.openhpid.org/", location.pathname));
-});
+let api;
+try {
+  if (location.search) $("status").textContent = "Reading the link…";
+  api = await load();
+} catch (e) {
+  $("title").textContent = "The resolver could not start";
+  $("status").textContent = `${e.message}. The link's .1P parameter names the repository and .2P the revision and commit.`;
+  $("status").className = "bad";
+}
+
+if (api) {
+  if (location.search) show(api.parseQuery(location.search), true);
+  else $("status").textContent = "Finds the design a board was made from: its repository and commit.";
+  $("lookup").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = api.parseTextBlock($("text").value);
+    show(r, false);
+    // A dirty stamp is not shown as a link: the link has no place for "dirty" and would read as a clean commit.
+    if (r.ok && !r.dirty) history.replaceState(null, "", r.link.replace(api.base, location.pathname));
+  });
+}

@@ -1,0 +1,28 @@
+# Local reference documents that are not ours to publish (standards, datasheets): drop them in refs/.
+/refs/
+
+# Scratch and temporary space.
+/tmp/
+/scratch/
+*.tmp
+*.bak
+*.swp
+*~
+
+# Go build and test output.
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+/resolver.wasm
+
+# Pages build output (the workflow assembles it in CI).
+/_site/
+
+# Generated test coupons and other generated fabrication files.
+/out/
+
+# Operating system files.
+.DS_Store
+Thumbs.db

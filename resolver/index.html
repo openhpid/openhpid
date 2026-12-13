@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>OpenHPID resolver</title>
 <style>
@@ -41,6 +41,8 @@ footer{margin-top:40px;font-size:14px}
 </form>
 <footer class="soft">A link carries <code>.1P</code> (the repository, and <code>!board</code> for a repository with several boards) and <code>.2P</code> (the revision, then <code>!</code> and the commit), as IEC 61406-2 parameters.</footer>
 </main>
+<noscript><p class="bad">This page needs JavaScript to read a link. In the link, <code>.1P</code> names the repository and <code>.2P</code> the revision, then <code>!</code> and the commit.</p></noscript>
+<script src="./wasm_exec.js"></script>
 <script type="module" src="./app.mjs"></script>
 </body>
 </html>
