@@ -162,7 +162,7 @@ func TestMarkForms(t *testing.T) {
 		t.Fatal(err)
 	}
 	n := float64(code.Size)
-	const ox, oy, s = 10.0, 100.0, 1.0
+	const ox, oy, s = 10.0, 100.0, 0.25 // a real module size, so a missing scale shows
 	at := func(mx, my float64) pt { return pt{ox + mx*s, oy - my*s} }
 	c := 2*n + 2 + math.Sqrt2/2 // the bevel band's centre line, x + y = c
 	for _, positive := range []bool{true, false} {
@@ -207,17 +207,16 @@ func TestPenalty(t *testing.T) {
 		return func(x, y int) bool { return rows[y][x] == '1' }
 	}
 	// 5x5 all light: rule 1 gives 3 per row and per column (30), rule 2 gives 3 per 2x2 block (48), and rule 4 gives
-	// 10 for each full 5% from 50%: 0% dark is 10 steps (100).
-	if got := penalty(5, grid("00000", "00000", "00000", "00000", "00000")); got != 30+48+100 {
-		t.Errorf("all light: %d, want 178", got)
+	// 10 per 5% step beyond 45%: 0% dark is 9 steps (90).
+	if got := penalty(5, grid("00000", "00000", "00000", "00000", "00000")); got != 30+48+90 {
+		t.Errorf("all light: %d, want 168", got)
 	}
 	// A checkerboard has no runs, no blocks, and 13 of 25 dark (52%, no full step).
 	if got := penalty(5, grid("10101", "01010", "10101", "01010", "10101")); got != 0 {
 		t.Errorf("checkerboard: %d, want 0", got)
 	}
-	// Rule 3 alone: two 11x11 symbols differ only in one module of the first row. "10111010000" is the 1:1:3:1:1
-	// pattern followed by four light modules; "10111010100" breaks the light run. The other rows alternate so no
-	// column has a run or block, and both dark proportions round to the same step, so the scores differ by 40.
+	// Rule 3, one side at a time: 11x11 symbols whose first row differs in one module. The other rows alternate so
+	// no column has a run, block or pattern, and every dark proportion falls in the 45%-55% band.
 	symbol := func(first string) func(x, y int) bool {
 		rows := []string{first}
 		for i := range 10 {
@@ -225,7 +224,71 @@ func TestPenalty(t *testing.T) {
 		}
 		return grid(rows...)
 	}
-	if got := penalty(11, symbol("10111010000")) - penalty(11, symbol("10111010100")); got != 40 {
-		t.Errorf("finder-like pattern adds %d, want 40", got)
+	for _, c := range []struct{ side, with, without string }{
+		// The pattern at the row's start: beyond the edge counts as light, so only the right side varies.
+		{"right", "10111010000", "10111010100"},
+		// The pattern at the row's end: only the left side varies.
+		{"left", "00001011101", "01001011101"},
+	} {
+		if got := penalty(11, symbol(c.with)) - penalty(11, symbol(c.without)); got != 40 {
+			t.Errorf("light run on the %s adds %d, want 40", c.side, got)
+		}
+	}
+	// Beyond the edge counts as light: the pattern at the row's start with four light modules after it scores both
+	// sides (80) against the same row with the pattern broken.
+	if got := penalty(11, symbol("10111010000")) - penalty(11, symbol("10011010000")); got != 80 {
+		t.Errorf("pattern at the edge adds %d, want 80", got)
+	}
+	// Rule 4 at the band's edges, on 20x20 checkerboards with isolated dark modules made light: rules 1 to 3 score
+	// nothing, so the score is rule 4 alone. 45.0% and 45.5% dark are in the band; 44.75% is one step out.
+	board := func(dark int) func(x, y int) bool {
+		return func(x, y int) bool {
+			if (x+y)%2 == 1 {
+				return false
+			}
+			// 200 dark squares. Light the first 200-dark of the 25 on rows and columns divisible by 4: spaced so no
+			// run of one colour passes 3 and no 2x2 block or 1:1:3:1:1 pattern forms.
+			if x%4 == 0 && y%4 == 0 {
+				return y/4*5+x/4 >= 200-dark
+			}
+			return true
+		}
+	}
+	for _, c := range []struct {
+		dark int
+		want int
+	}{{182, 0}, {180, 0}, {179, 10}, {200, 0}} {
+		if got := penalty(20, board(c.dark)); got != c.want {
+			t.Errorf("%d/400 dark: %d, want %d", c.dark, got, c.want)
+		}
+	}
+}
+
+// TestEncodeChoosesMask checks that encode keeps the lowest-scoring of the 8 masks for the example link.
+func TestEncodeChoosesMask(t *testing.T) {
+	url := link.LinkFor(example)
+	for _, l := range []coding.Level{coding.Q, coding.M} {
+		got, err := encode(url, l)
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := coding.Version((got.Size - 17) / 4)
+		least := -1
+		for m := range coding.Mask(8) {
+			p, err := coding.NewPlan(v, l, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c, err := p.Encode(coding.String(url))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s := penalty(c.Size, c.Black); least < 0 || s < least {
+				least = s
+			}
+		}
+		if s := penalty(got.Size, got.Black); s != least {
+			t.Errorf("level %v: chosen mask scores %d, the best of 8 scores %d", l, s, least)
+		}
 	}
 }

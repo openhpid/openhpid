@@ -37,8 +37,8 @@ func encode(text string, l coding.Level) (*coding.Code, error) {
 
 // penalty scores a symbol by the four mask-evaluation rules of ISO/IEC 18004: runs of five or more modules of one
 // colour in a row or column (3 + the run beyond 5), 2x2 blocks of one colour (3 each), the 1:1:3:1:1 finder-like
-// pattern with four light modules on one side (40 each), and the dark proportion's distance from 50% (10 for
-// each full 5%).
+// pattern with four light modules beside it (40 for each side that has them, modules beyond the symbol's edge
+// counting as light), and the dark proportion's distance from 50% (10 per 5% step, none from 45% to 55%).
 func penalty(n int, black func(x, y int) bool) int {
 	score := 0
 	line := func(at func(i int) bool) {
@@ -66,17 +66,17 @@ func penalty(n int, black func(x, y int) bool) int {
 				continue
 			}
 			light := func(from, to int) bool {
-				if from < 0 || to > n {
-					return false
-				}
 				for k := from; k < to; k++ {
-					if at(k) {
+					if k >= 0 && k < n && at(k) {
 						return false
 					}
 				}
 				return true
 			}
-			if light(i-4, i) || light(i+7, i+11) {
+			if light(i-4, i) {
+				score += 40
+			}
+			if light(i+7, i+11) {
 				score += 40
 			}
 		}
@@ -97,9 +97,11 @@ func penalty(n int, black func(x, y int) bool) int {
 			}
 		}
 	}
-	dev := dark*100/(n*n) - 50
+	// k is the number of 5% steps beyond the 45%-55% band, rounded up: |dark/total - 1/2| in units of 1/20.
+	total := n * n
+	dev := dark*20 - total*10
 	if dev < 0 {
 		dev = -dev
 	}
-	return score + dev/5*10
+	return score + max(0, (dev+total-1)/total-1)*10
 }
