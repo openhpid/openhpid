@@ -65,18 +65,18 @@ the design with no resolver: the repo path is in it, and the commit can be looke
 ## Stamping
 
 A board file cannot contain its own commit's SHA, so the build injects the stamp when it exports the
-fabrication files. Most EDA tools can do this with a text variable or field on the silkscreen. These are
+fabrication files. Most EDA tools can do this with a text variable or field on the marking layer. These are
 the requirements on any build that stamps:
 
 - **Text.** `<forge path>[ <board>] <revision> <commit>`, usually on silkscreen, on one line where the
   board allows it. How to break it on a board too narrow for one line is open.
 - **What the commit field holds:**
-  - for a build of a commit that exists in the repository (a branch, a tag, or a local checkout): the
-    first 7 hex characters of that commit, with `+dirty` after it when a tracked source file differs from
-    it;
+  - for a build of a commit that exists at build time (a branch, a tag, or a local checkout): the first
+    7 hex characters of that commit, with `+dirty` after it when a tracked source file differs from it.
+    The stamp resolves only once that commit is pushed to the repository it names;
   - for a build of a commit that never lands in the repository, such as the merge preview a forge builds
     for a pull or merge request: a visible placeholder instead of a commit, such as `PR-<n> preview`. A
-    placeholder's last word must not read as a commit (7 to 40 lowercase hex characters).
+    placeholder's last word must not read as a commit: 7 to 40 hex characters, in either case.
 - **Unstamped files.** Files plotted outside the build say so, for example `UNSTAMPED`.
 - **Computed once, early.** The stamp is computed once per build, before the build writes anything to
   the source tree. A tool that writes the value back into a tracked project file must not count that
@@ -253,7 +253,7 @@ project-specific terms 2026-12-13.
 6. **Stamp once, early:** computed once per build, before the build writes to the source tree; a tool's
    own write of the stamp into a tracked file is not counted as a change, and neither are the files the
    build generates.
-7. **Which builds stamp a commit:** any build of a commit that exists in the repository, local ones
+7. **Which builds stamp a commit:** any build of a commit that exists at build time, local ones
    included, stamps that commit at 7 hex characters, with `+dirty` if tracked files differ from it. A
    build of a commit that never lands in the repository, such as a pull or merge request's merge preview,
    prints a placeholder. Policy: boards are ordered from tagged builds.
@@ -292,7 +292,7 @@ project-specific terms 2026-12-13.
   repo has several boards. The URL uses `!`.
 - **Letter case in `.1P`:** forge paths can mix case. GitHub ignores case but other forges may not, and
   Part 1's case rule (ILS-8) is not in the preview.
-- **The QR code itself:** its module size on silkscreen, its error-correction level, and the bevelled
+- **The QR code itself:** its module size on the marking (usually silkscreen), its error-correction level, and the bevelled
   frame Part 2 asks for, from a test print.
 - **A data identifier for the commit:** whether to apply to the MH10 Data Identifier Maintenance
   Committee for a new identifier for a source revision (a VCS commit), so the commit need not share `2P`

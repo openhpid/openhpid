@@ -25,8 +25,8 @@ build fills it through KiBot's `set_text_variables` preflight.
 - **Example.** `github.com/feastorg/Slice_RLAY G3 r1 3049e3c` illustrates the format; no build printed
   that exact stamp.
 - **Existing marking.** FEAST boards already carry a hand-written revision block (for Slice_RLAY:
-  `BREAD Slice / 4-Channel Relay / SLC_RLAY / G3 r1 11-2026`). The stamp extends what they print rather
-  than replacing it.
+  `BREAD Slice / 4-Channel Relay / SLC_RLAY / G3 r1 11-2026`). The stamp could extend that block instead
+  of adding a second one; the pilot placed it as a separate line (see below).
 
 ## Why the stamp is computed outside KiBot
 
@@ -43,12 +43,12 @@ So the stamp script runs once, before anything touches the tree:
 
 Implementation constraints, from reading KiBot 1.9.0 and modelling the Makefile:
 
-- **Passing the value.** KiBot receives the value with `-E`, which fills `@NAME@` in the config as text
-  before the YAML is parsed.
+- **Passing the value.** KiBot receives the value with `-E`, the mechanism the Makefile already uses for
+  `-E BOARD=…`, which fills `@NAME@` in the config as text before the YAML is parsed.
   - The stamp contains spaces, so it must be passed quoted (`-E "SOURCE_STAMP=$(SOURCE_STAMP)"`).
     Unquoted, `make` splits it into separate arguments.
   - The config must quote it (`text: "@SOURCE_STAMP@"`), and the value must never contain `"`.
-  - KiBot can also take defines from the environment.
+  - KiBot can also take defines from the environment, which avoids the quoting.
 - **The dirty check.** KiBot writes `.kicad_pro` back with its own JSON formatting and no final newline.
   So the dirty check compares the parsed JSON with the `SOURCE_STAMP` entry removed, not the text.
 - **What counts as dirty.** Only tracked files, and not the build's output folder (`hardware/Generated/`).
@@ -70,7 +70,7 @@ That is the image of bread-infra's ERC and DRC jobs. Its Fab job, which runs `pc
   `set_text_variables: [{name: OPENHPID, before: "feast/rlay G3 ", command: git -c safe.directory='*' rev-parse --short=7 HEAD}]`
 - **Board run** (`board_top_png jlc_panel`): exit 0. The render shows `feast/rlay G3 3049e3c`. KiBot
   writes the value into the `.kicad_pro` (`text_variables`) and leaves a `.kicad_pro-bak`.
-- **Panel run** (`-s all`, which skips `set_text_variables`): exit 0, and the panel render shows the same
+- **Panel run,** as `hardware/Makefile` does it (`-s all`, which skips `set_text_variables`): exit 0, and the panel render shows the same
   text. KiKit wrote the resolved string into the panel board as literal text, and copied the variable
   into the panel project.
 
@@ -87,11 +87,13 @@ That is the image of bread-infra's ERC and DRC jobs. Its Fab job, which runs `pc
   - `pcb_fab` exited 0 on two runs, writing all seven JLC files, with `feast/rlay G3 ba8f799` in the
     panel board both times.
   - Moving `.kicad_pro-bak` back between runs kept the tree clean.
-- **Gerbers.** I compared the JLC zip against an unstamped baseline (`3049e3c` with the same config edit,
-  same steps) using `gerberdiff geomdiff`: 1 of 13 layers changed, `panel-F_Silkscreen`, with 214 objects
+- **Gerbers.** `gerberdiff geomdiff` of the JLC zip against an unstamped baseline (`3049e3c` with the
+  same config edit, same steps): 1 of 13 layers changed, `panel-F_Silkscreen`, with 214 objects
   added and none removed or moved. `gerberdiff render` of that layer shows the text.
 
-ERC and DRC never ran in the prototype. They were covered later (see "End to end" and the pilot).
+ERC and DRC never ran in the prototype, so the stamp was not checked for silk clearance or schematic
+parity; they were left out on the untested assumption that they need the libraries CI checks out. They
+were covered later (see "End to end" and the pilot).
 
 ## Implementation in bread-infra v1.17.0
 
@@ -113,6 +115,9 @@ Released 2026-12-12.
   - a local build stamps the commit, with `+dirty` if a tracked file differs.
 
   A stamp holding `"`, `$`, a backtick or a backslash is refused.
+- **Deviation from the spec.** Spec decision 7 stamps any build of an existing commit with that commit.
+  FEAST's CI stamps a feature-branch build `<branch> preview` instead, although the commit exists; a
+  local build of the same commit stamps the commit.
 - **Not implemented: the board field.** `source_stamp.py` reads the revision from the one `.kicad_pcb` in
   `hardware/` and fails if there are several, whatever its `--board` option says. The template Makefile
   names one board file. So a repo with several boards cannot be stamped yet.
@@ -173,6 +178,7 @@ Released 2026-12-12.
 
 - bread-infra #143, and when `--prefab` starts failing on a board with no stamp text.
 - The board field for repos with several boards.
+- Feature-branch CI builds: stamp the commit, as spec decision 7 says, instead of `<branch> preview`.
 - Placing the text on each other board: room for the longest stamp, about 42 mm at 1 mm. A
   `<branch> preview` stamp has no length limit, so a long branch name can trip the `pcb_fab` guard.
 - Moving the other boards onto v1.17.0. Slice_RLAY moved in its #19.
