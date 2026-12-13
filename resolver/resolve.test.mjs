@@ -152,6 +152,18 @@ test("a path segment outside letters, digits, '.', '_' and '-' is refused", () =
   }
 });
 
+test("a . or .. path segment is refused where the shape check allows depth", () => {
+  for (const q of [`?.1P=gitlab.com/o/r/..&.2P=A!${SHA}`, `?.1P=gitlab.com/o/./r&.2P=A!${SHA}`, `?.1P=git.example.org/o/../r&.2P=A`]) {
+    assert.equal(parseQuery(q).ok, false, q);
+  }
+});
+
+test("no path segment on a known forge starts with -", () => {
+  for (const q of [`?.1P=github.com/-/r&.2P=A!${SHA}`, `?.1P=codeberg.org/-/admin&.2P=A!${SHA}`]) {
+    assert.equal(parseQuery(q).ok, false, q);
+  }
+});
+
 test("a commit is 7 to 40 lowercase hex", () => {
   assert.equal(parseQuery(`?.1P=github.com/o/r&.2P=A!${SHA.toUpperCase()}`).ok, false);
   assert.equal(parseQuery("?.1P=github.com/o/r&.2P=A!abcdef1").ok, true);

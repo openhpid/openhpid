@@ -8,8 +8,9 @@
 // Forges whose commit and repo URLs are known. Only their commit pages are redirected to; any other host,
 // and a link with no commit, gets a page. `shape` checks that the path is a repository and not another route
 // on the forge: GitHub and Codeberg repos are exactly owner/repo; GitLab nests groups, and no GitLab path
-// segment starts with "-", which rules out its "/-/" routes.
-const OWNER_REPO = (segs) => segs.length === 2;
+// segment starts with "-", which rules out its "/-/" routes. No segment on any of the three starts with "-".
+const NO_DASH = (segs) => segs.every((x) => !x.startsWith("-"));
+const OWNER_REPO = (segs) => segs.length === 2 && NO_DASH(segs);
 export const FORGES = {
   "github.com": {
     shape: OWNER_REPO,
@@ -17,7 +18,7 @@ export const FORGES = {
     commit: (p, c) => `https://github.com/${p}/commit/${c}`,
   },
   "gitlab.com": {
-    shape: (segs) => segs.length >= 2 && segs.every((x) => !x.startsWith("-")),
+    shape: (segs) => segs.length >= 2 && NO_DASH(segs),
     repo: (p) => `https://gitlab.com/${p}`,
     commit: (p, c) => `https://gitlab.com/${p}/-/commit/${c}`,
   },

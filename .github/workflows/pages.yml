@@ -39,7 +39,10 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
       # Only the page's own files are published, not the tests or the README.
-      - run: mkdir _site && cp resolver/index.html resolver/app.mjs resolver/resolve.mjs _site/
+      - run: |
+          mkdir _site
+          cp resolver/index.html _site/
+          find resolver -maxdepth 1 -name '*.mjs' ! -name '*.test.mjs' -exec cp {} _site/ \;
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

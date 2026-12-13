@@ -65,5 +65,6 @@ $("lookup").addEventListener("submit", (e) => {
   e.preventDefault();
   const r = parseTextBlock($("text").value);
   show(r, false);
-  if (r.ok) history.replaceState(null, "", linkFor(r).replace("https://id.openhpid.org/", location.pathname));
+  // A dirty stamp is not shown as a link: the link has no place for "dirty" and would read as a clean commit.
+  if (r.ok && !r.dirty) history.replaceState(null, "", linkFor(r).replace("https://id.openhpid.org/", location.pathname));
 });
