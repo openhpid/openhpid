@@ -1,15 +1,20 @@
 #!/bin/sh
 # Build id.openhpid.org into _site/: the resolver page, its WebAssembly module and wasm_exec.js from the same Go
-# toolchain, its headers and 404 page, and the shared theme and icon from the same commit. With "test" it first runs
-# the Go checks and, after building, the conformance vectors against the built module, so a failing test builds
-# nothing to deploy. Cloudflare Pages runs `sh resolver/build.sh test`; the GitHub Pages workflow and `just wasm`
-# run it too.
+# toolchain, its headers and 404 page, and the shared theme and icon from the same commit.
+#
+#   sh resolver/build.sh             check, then build: gofmt, go vet and the Go tests first, then the conformance
+#                                    vectors against the built module. Any failure exits non-zero, so a failing
+#                                    test leaves nothing to deploy. Cloudflare Pages runs this.
+#   sh resolver/build.sh --no-test   build only, for a job that has already run the checks (the GitHub Pages
+#                                    deploy, `just wasm`).
+#
+# Testing is the default, so a build command that forgets an option still tests.
 set -eu
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-test) test_too=true ;;
-"") test_too=false ;;
-*) echo "build.sh: unknown argument '$1' (use 'test', or nothing to build without tests)" >&2; exit 2 ;;
+"") test_too=true ;;
+--no-test) test_too=false ;;
+*) echo "build.sh: unknown argument '$1' (give none to check and build, or --no-test to build only)" >&2; exit 2 ;;
 esac
 if $test_too; then
   # gofmt from the same toolchain as go: a GOTOOLCHAIN switch re-executes go, not a gofmt found on PATH.

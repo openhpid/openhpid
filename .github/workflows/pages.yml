@@ -23,7 +23,7 @@ jobs:
           go-version-file: go.mod
       # gofmt, vet, Go tests, then the built module against the conformance vectors: the same script Cloudflare
       # Pages runs before it deploys id.openhpid.org.
-      - run: sh resolver/build.sh test
+      - run: sh resolver/build.sh
 
   deploy:
     needs: test
@@ -47,7 +47,7 @@ jobs:
           go-version-file: go.mod
       - uses: actions/configure-pages@v5
       # The same files Cloudflare Pages serves, so GitHub Pages stays an exact fallback during the move.
-      - run: sh resolver/build.sh
+      - run: sh resolver/build.sh --no-test
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

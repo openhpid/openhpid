@@ -17,7 +17,7 @@ test: wasm
 
 # Build id.openhpid.org into _site/, as Cloudflare Pages and the Pages workflow do
 wasm:
-    sh resolver/build.sh
+    sh resolver/build.sh --no-test
 
 # Write the QR test coupon's Gerber files to out/coupon/
 coupon:

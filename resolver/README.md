@@ -33,21 +33,21 @@ Files here:
 - `app.mjs`: loads the WebAssembly module and renders. If the module cannot load, it shows the link's raw values as unchecked text and opens nothing.
 - `404.html`: the page for any other path.
 - `_headers`: the response headers on Cloudflare Pages: the page's CSP (with `frame-ancestors`, which a `<meta>` CSP cannot carry), HSTS, `nosniff`, `no-referrer` and a Permissions-Policy.
-- `build.sh`: assembles the site in `_site/`. It builds the module, adds `wasm_exec.js` from the same Go toolchain, and copies the theme and icon from the same commit. With `test`, it first runs gofmt, `go vet` and the Go tests, then runs the conformance vectors against the built module, and exits non-zero if any fail.
+- `build.sh`: assembles the site in `_site/`. It builds the module, adds `wasm_exec.js` from the same Go toolchain, and copies the theme and icon from the same commit. By default it first runs gofmt, `go vet` and the Go tests, then runs the conformance vectors against the built module, and exits non-zero if any fail. `--no-test` builds only.
 
 ## Build and test
 
 ```sh
 just check   # gofmt, go vet (native and WebAssembly), golangci-lint
 just test    # Go tests, then the WebAssembly build against the conformance vectors
-just wasm    # assemble the site in _site/ (sh resolver/build.sh)
+just wasm    # assemble the site in _site/ without the checks (sh resolver/build.sh --no-test)
 ```
 
 ## Hosting
 
 `id.openhpid.org` is moving from GitHub Pages to Cloudflare Pages. Both build with `resolver/build.sh`, so they serve the same files.
 
-- **Cloudflare Pages:** the `openhpid-id` project builds `main` with `sh resolver/build.sh test`, so a failing test deploys nothing. It sends the headers in `_headers`.
-- **GitHub Pages:** `.github/workflows/pages.yml` runs `sh resolver/build.sh test` on pull requests and pushes. On `main` it publishes `sh resolver/build.sh`'s output. It stays configured for `id.openhpid.org` as the fallback until the move is done.
+- **Cloudflare Pages:** the `openhpid-id` project builds `main` with `sh resolver/build.sh`, which checks before it builds, so a failing test deploys nothing. It sends the headers in `_headers`.
+- **GitHub Pages:** `.github/workflows/pages.yml` runs `sh resolver/build.sh` on pull requests and pushes. On `main` it publishes the output of `sh resolver/build.sh --no-test`. It stays configured for `id.openhpid.org` as the fallback until the move is done.
 - **Download size:** the module is about 3 MB, or about 850 KB gzipped, fetched once per visitor before the redirect.
 - **Other hosts:** any static host that serves `_site/` works. `_headers` is Cloudflare's format; elsewhere the `<meta>` CSP still applies.
