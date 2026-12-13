@@ -127,7 +127,7 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     - The mapping also removes any `!`.
   - **Literal string.** The URL is written as a literal string. A stock URL encoder would escape `/` and
     `!` (`%2F`, `%21`), which decode to the same values but lengthen the URL: 106 characters instead of
-    100 for the example.
+    100 for the example. DIN SPEC 91406 Req. 5.2 also forbids %-encoding a reserved character.
 - **Static resolver, no sign-up** (`../resolver/`).
   - It reads the parameters and sends the browser to the forge's page for the commit.
   - It needs only static hosting, so it can move between hosts.
@@ -137,11 +137,12 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
   - Because it reads only the parameters, a printed link keeps working if the hosting behind
     `id.openhpid.org` changes.
 - **QR size.** It grows with the repo path. The example URL is 100 characters: QR version 6 (41 by 41
-  modules) at error correction M, and version 8 (49 by 49) at Q. With a 7-character commit it is
-  67 characters: version 5 at M and version 6 at Q. (These figures are from the ISO/IEC 18004 byte-mode
-  capacities. An encoder may raise the error-correction level when the version has room, so "at M" means
-  at least M.) The printed size follows from the module size the marking can hold, which needs a test
-  print.
+  modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character commit,
+  which the QR code does not use (decision 12), would give 67 characters: version 5 at M and version 6 at
+  Q. (These figures are from the ISO/IEC 18004 byte-mode capacities. An encoder may raise the
+  error-correction level when the version has room, so "at M" means at least M.) The marked size, with
+  quiet zone and frame, is in "The QR mark"; it follows from the module size the marking can hold, which
+  needs a test print.
 - **Manifest, optional, in the project's repo.** A project that publishes an OpenHPID manifest file in
   its own repo gets a richer page. For each stamped commit the manifest lists the revision, links to its
   fabrication outputs, BOM and docs, and the sha256 of each output file.
@@ -171,10 +172,11 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
 - **Link rot.** The URL's host is the weak point. The text block, which names the repo, is the fallback
   that does not depend on it.
 
-## Alignment with IEC 61406 (from public previews)
+## Alignment with IEC 61406
 
-Read from free previews of IEC 61406-1:2022 and IEC 61406-2:2024. Part 1's preview stops before its
-requirement text; Part 2's longer sample includes clauses 1 to 5, quoted below.
+Read from free previews of IEC 61406-1:2022 and IEC 61406-2:2024, then from a translation of Part 2's
+final draft for clause 8. Part 1's preview stops before its requirement text; Part 2's longer sample
+includes clauses 1 to 5, quoted below.
 
 - **Part 1** is for individual items: "physical objects that are provided by the manufacturer as an
   individual unit, and that have already been given a unique identity". Its requirements are named:
@@ -203,12 +205,64 @@ requirement text; Part 2's longer sample includes clauses 1 to 5, quoted below.
     the ISO/IEC 15418 and ANSI MH10.8.2 definitions.
   - **Example, clause 4:** `https://www.bestmanufacturer.com/asdf?.1P=A1B2C3&.S=123X45`, where the domain
     identifies the manufacturer.
-  - **Not read:** the sample ends at 5.6.2. Clause 4 promises instructions on encoding the level of
-    uniqueness and on the frame, which are in the unread clauses, so the design follows clauses 1 to 5
-    and claims no more.
+  - **Clause 8.1**, read later in a translation of the final draft (FDIS): when a link's uniqueness is at
+    type, model, lot or batch level rather than item level, one corner of the frame is bevelled (Figure
+    1). Its rationale is that the bevel tells a type-level link from the item-level frame at a glance
+    while still reading as an identification-link frame. **Clause 8.2:** the frame marks physical objects
+    only. **Annex B** (informative) illustrates the same split: serialized items with the full-corner
+    frame of IEC 60417-6452, non-serialized items with the bevelled frame of clause 8.
 
 **Consequence for v1:** a design-level mark is a Part 2 type/lot-level link, not a Part 1 item link, and
-would use the bevelled frame. A unit-level link (the reserved layer) is the Part 1 case.
+uses the bevelled frame. A unit-level link (the reserved layer) is the Part 1 case, with the full corner.
+
+### The QR mark
+
+Two sources give the marking rules. IEC 61406-2 clause 8.1 gives the frame. DIN SPEC 91406:2019-12, a
+German specification covering the same ground as IEC 61406-1, gives the string and the code: clause 4
+(Requirements 4 and 5.1 to 5.4), clause 5.2 (Req. 6), clause 5.3 (Req. 7 to 14) and clause 5.4 (Req. 15
+and 16). Both were read in full; neither is reproduced here.
+
+- **The string (DIN Req. 4 and 5.1 to 5.4):** a URL under RFC 3986, with upper case only in the path,
+  query and fragment. Its characters are only RFC 3986's reserved and unreserved ones. A reserved
+  character is used only for the purpose RFC 3986 reserves it for, and never %-encoded. The URL should be
+  at most 100 characters unless the maker judges more absolutely necessary, and must not exceed 255. The
+  example URL, with the full commit and a 24-character forge path, is exactly 100. A longer forge path
+  takes it past 100, an exception the project has to justify: the path and the full commit are the
+  identity.
+- **Content (Req. 6):** the code holds the URL as plain text and nothing else.
+- **Symbology (Req. 7):** only 2D codes standardized by ISO/IEC for at least 4 years, which include QR
+  (ISO/IEC 18004) and Data Matrix (ISO/IEC 16022). v1 uses QR.
+- **Module size (Req. 8):** at least 0.35 mm. Smaller only when the object needs it and the code can still
+  be made in good quality.
+- **Quiet zone (Req. 9):** at least 4 modules, less only when the object needs it.
+- **Error correction (Req. 10):** Q, and lower only when the object's size needs it, never below M.
+- **Print quality (Req. 11):** at least grade C under ISO/IEC 15415 when printed.
+- **Visibility (Req. 14):** the framed code stays clearly visible once the object is installed or in use,
+  so not under a connector, shield or enclosure wall.
+- **Frame (IEC 61406-2 Figure 1; DIN Req. 13 and Figure 6 for the item-level form):**
+  - a line 1 module wide (Z), the diagonal included, measured across the line;
+  - at least 4 modules (X) between the code and the straight sides of the frame;
+  - the lower-right corner cut by a diagonal, open at the corner. Y = 6 modules is measured on the inner
+    edges: the inner edge of each side runs on until 6 modules short of where the inner edge of the
+    other side would meet it. At X = 4 the diagonal cuts into the quiet zone, as IEC Figure 1 draws it
+    (DIN Req. 13 allows the same for the item-level triangle).
+  - The item-level frame fills that corner with a solid triangle instead. An OpenHPID mark never uses
+    it: that frame claims each board carries a unique identifier.
+- **Polarity (Req. 15 and 16):** dark modules on a light field. On a dark background, a light border 1
+  module wide goes outside the frame. A light-on-dark code must be tested for readability once marked.
+  - White silkscreen on dark solder mask is that light-on-dark case if the modules are printed in ink. The
+    positive form is a filled silkscreen field with the dark modules left as gaps in the ink, which puts
+    the light border in the same layer.
+
+**Printed size** of the example URL with the full commit (decision 12). The marked size is the code plus,
+on each side, 4 modules of quiet zone, 1 of frame and, on a dark background, 1 of light border:
+
+| Error correction | QR version | Code (modules) | Marked, light background | Marked, dark background | At 0.35 mm (dark) | At 0.25 mm (dark) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q | 8 | 49 | 59 | 61 | 21.35 mm | 15.25 mm |
+| M (only if Q does not fit) | 6 | 41 | 51 | 53 | 18.55 mm | 13.25 mm |
+
+Which module size and polarity a fab's silkscreen can hold is measured on a test coupon (Still open).
 
 **The identifiers** are defined by ANSI MH10.8.2-2021 (updated 2025-09-09). MHI's standards page
 (`og.mhi.org/standards/di`) links a download from its store.
@@ -240,8 +294,9 @@ project-specific terms 2026-12-13.
 2. **Naming:** the forge path, with no registry. Refined by 9.
 3. **QR code:** v1 stamps the text block only. The QR code follows once the resolver serves pages, so no
    board carries a link that leads nowhere.
-   - It is an IEC 61406-2 type-level link with the bevelled frame.
-   - It is the same on every board, so it can be silkscreen; its size is to be measured.
+   - It is an IEC 61406-2 type-level link with the bevelled frame ("The QR mark").
+   - It is the same on every board, so it can be silkscreen. Its size follows from the module size a fab
+     holds, which is to be measured.
    - It carries the full SHA (decision 12), in the URL of decision 13.
 4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration, including the snippets
    quoted here.
@@ -292,8 +347,22 @@ project-specific terms 2026-12-13.
   repo has several boards. The URL uses `!`.
 - **Letter case in `.1P`:** forge paths can mix case. GitHub ignores case but other forges may not, and
   Part 1's case rule (ILS-8) is not in the preview.
-- **The QR code itself:** its module size on the marking (usually silkscreen), its error-correction level, and the bevelled
-  frame Part 2 asks for, from a test print.
+- **The QR mark on a board:** the module size, error-correction level and polarity a fab's silkscreen
+  holds, measured on a test coupon against the rules in "The QR mark". Below 0.35 mm departs from DIN
+  SPEC 91406 Req. 8, which allows it only when the board has no room and the code can still be made in
+  good quality.
+- **Reserved characters as data (DIN Req. 5.2 and 5.4):**
+  - Req. 5.2 limits a reserved character to the purpose RFC 3986 reserves it for. The URL puts `/`
+    inside `.1P` and `!` inside both values. RFC 3986 lets a query hold `/` as data (3.4), and reserves
+    sub-delimiters such as `!` for delimiting data within a component (2.2). Read that way, both are
+    within their purpose; DIN gives no ruling.
+  - Req. 5.4 forbids character combinations given a special meaning by another RFC. Its example is
+    punycode, whose special meaning attaches to `xn--` at the start of a host label. Mapping a
+    revision's other characters to "-" can produce "--" in `.2P`, which is not in a host. The reading
+    that 5.4 does not reach it is likely but unconfirmed.
+- **The published Part 2 text:** clause 8 was read from a translation of the final draft. Its Figure 1
+  uses the same X, Y and Z as DIN SPEC 91406 Figure 6, apart from the corner (and X ≥ 4 where DIN
+  gives 4). Confirm against IEC 61406-2:2024 when a copy is at hand.
 - **A data identifier for the commit:** whether to apply to the MH10 Data Identifier Maintenance
   Committee for a new identifier for a source revision (a VCS commit), so the commit need not share `2P`
   with the revision.
