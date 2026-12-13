@@ -3,6 +3,8 @@ package mark
 import (
 	"fmt"
 	"math"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -240,7 +242,9 @@ func TestSVG(t *testing.T) {
 }
 
 // paint parses the shapes mark.SVG writes (rect, and path with M, L, h, v and Z) and returns the fill at a point:
-// the last shape in document order that covers it, by that shape's fill rule ("" where nothing does).
+// the last shape in document order that covers it, by that shape's fill rule ("" where nothing does). It is strict:
+// any element, attribute, path command or number it does not model fails the test, so nothing it cannot see can
+// paint over the mark.
 func paint(t *testing.T, svg string) func(Point) string {
 	t.Helper()
 	type shape struct {
@@ -248,41 +252,69 @@ func paint(t *testing.T, svg string) func(Point) string {
 		evenOdd bool
 		polys   [][]Point
 	}
-	attr := func(tag, name string) string {
-		i := strings.Index(tag, " "+name+`="`)
-		if i < 0 {
-			return ""
-		}
-		v := tag[i+len(name)+3:]
-		return v[:strings.Index(v, `"`)]
+	allowed := map[string]map[string]bool{
+		"svg":   {"xmlns": true, "viewBox": true, "role": true, "aria-labelledby": true},
+		"title": {"id": true},
+		"rect":  {"x": true, "y": true, "width": true, "height": true, "fill": true},
+		"path":  {"fill": true, "fill-rule": true, "d": true},
 	}
+	attrRE := regexp.MustCompile(`^\s+([a-zA-Z:-]+)="([^"]*)"`)
 	num := func(v string) float64 {
-		var f float64
-		if _, err := fmt.Sscanf(v, "%g", &f); err != nil {
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil {
 			t.Fatalf("bad number %q: %v", v, err)
 		}
 		return f
 	}
 	var shapes []shape
-	for rest := svg; ; {
-		i := strings.IndexAny(rest, "<")
+	rest := svg
+	for {
+		i := strings.Index(rest, "<")
 		if i < 0 {
 			break
 		}
-		rest = rest[i:]
-		end := strings.Index(rest, ">")
-		tag := rest[:end]
-		rest = rest[end:]
-		switch {
-		case strings.HasPrefix(tag, "<rect"):
-			x, y, w, hh := num(attr(tag, "x")), num(attr(tag, "y")), num(attr(tag, "width")), num(attr(tag, "height"))
-			shapes = append(shapes, shape{fill: attr(tag, "fill"), polys: [][]Point{{{x, y}, {x + w, y}, {x + w, y + hh}, {x, y + hh}}}})
-		case strings.HasPrefix(tag, "<path"):
-			sh := shape{fill: attr(tag, "fill"), evenOdd: attr(tag, "fill-rule") == "evenodd"}
+		end := strings.Index(rest[i:], ">")
+		if end < 0 {
+			t.Fatalf("unclosed tag in %q", rest[i:])
+		}
+		tag := rest[i+1 : i+end]
+		rest = rest[i+end+1:]
+		if strings.HasPrefix(tag, "/") {
+			if name := tag[1:]; name != "svg" && name != "title" {
+				t.Fatalf("unexpected closing tag </%s>", name)
+			}
+			continue
+		}
+		tag = strings.TrimSuffix(tag, "/")
+		name, body, _ := strings.Cut(tag, " ")
+		known, ok := allowed[name]
+		if !ok {
+			t.Fatalf("unexpected element <%s>", name)
+		}
+		attrs := map[string]string{}
+		for body = " " + body; strings.TrimSpace(body) != ""; {
+			m := attrRE.FindStringSubmatch(body)
+			if m == nil {
+				t.Fatalf("<%s>: cannot read %q", name, body)
+			}
+			if !known[m[1]] {
+				t.Fatalf("<%s>: unexpected attribute %s", name, m[1])
+			}
+			attrs[m[1]] = m[2]
+			body = body[len(m[0]):]
+		}
+		switch name {
+		case "rect":
+			x, y, w, hh := num(attrs["x"]), num(attrs["y"]), num(attrs["width"]), num(attrs["height"])
+			shapes = append(shapes, shape{fill: attrs["fill"], polys: [][]Point{{{x, y}, {x + w, y}, {x + w, y + hh}, {x, y + hh}}}})
+		case "path":
+			if r := attrs["fill-rule"]; r != "" && r != "evenodd" {
+				t.Fatalf("unexpected fill-rule %q", r)
+			}
+			sh := shape{fill: attrs["fill"], evenOdd: attrs["fill-rule"] == "evenodd"}
 			var poly []Point
 			var cur Point
-			d := attr(tag, "d")
-			for len(d) > 0 {
+			for d := attrs["d"]; len(d) > 0; {
 				op := d[0]
 				d = d[1:]
 				j := strings.IndexAny(d, "MLhvZ")
@@ -291,11 +323,18 @@ func paint(t *testing.T, svg string) func(Point) string {
 				}
 				args := strings.Fields(d[:j])
 				d = d[j:]
+				need := map[byte]int{'M': 2, 'L': 2, 'h': 1, 'v': 1, 'Z': 0}
+				n, known := need[op]
+				if !known || len(args) != n {
+					t.Fatalf("path command %c with %q", op, args)
+				}
 				switch op {
 				case 'M':
-					poly = nil
+					if poly != nil {
+						t.Fatal("subpath not closed with Z")
+					}
 					cur = Point{num(args[0]), num(args[1])}
-					poly = append(poly, cur)
+					poly = []Point{cur}
 				case 'L':
 					cur = Point{num(args[0]), num(args[1])}
 					poly = append(poly, cur)
@@ -307,11 +346,14 @@ func paint(t *testing.T, svg string) func(Point) string {
 					poly = append(poly, cur)
 				case 'Z':
 					sh.polys = append(sh.polys, poly)
-					if len(poly) > 0 {
-						cur = poly[0]
-					}
 					poly = nil
 				}
+				if op != 'M' && op != 'Z' && poly == nil {
+					t.Fatalf("path command %c before M", op)
+				}
+			}
+			if poly != nil {
+				t.Fatal("subpath not closed with Z")
 			}
 			shapes = append(shapes, sh)
 		}

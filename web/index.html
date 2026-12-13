@@ -34,8 +34,8 @@
   <p>The source is published, so the information exists. What is missing is a link from the physical board to that one point in the design's history.</p>
 
   <h2>The idea</h2>
-  <p>When the build exports the fabrication files, it stamps them with the design's identity: the forge path of the repository, the revision and the commit. The stamp is printed on the board as a short line of text. A QR code that holds the same identity as a link is specified; its module size and polarity on silkscreen are still to be measured.</p>
-  <p>A git commit is the same in every copy of a repository, so the full commit finds the design on its forge, in any mirror, or in an archive such as Software Heritage. The printed text names the repository itself, so it still leads to the design if the resolver is ever gone.</p>
+  <p>When the build exports the fabrication files, it stamps them with the design's identity: the forge path of the repository, the revision and the commit. The stamp is printed on the board as a short line of text. A QR code that holds the same identity as a link is specified; its module size, error correction and polarity on silkscreen are still to be measured.</p>
+  <p>A git commit is the same in every copy of a repository, so the full commit, which the link carries, finds the design on its forge, in any mirror, or in an archive such as Software Heritage. The printed text names the repository itself, so it still leads to the design if the resolver is ever gone.</p>
   <p>OpenHPID is not tied to one EDA tool or one forge, and there is no registry and no sign-up. A scanned link to a repository on GitHub, GitLab or Codeberg opens the commit; other forges, and lines typed in by hand, get a page with the fields and links.</p>
 
   <h2>How it works</h2>
@@ -60,7 +60,7 @@
   </div>
 
   <div class="callout">
-    <p><strong>Status:</strong> v1 is a working draft. It specifies the design identity, the printed text stamp and how a link resolves. The QR mark is specified, and its module size, error correction and polarity are to be measured on a fabricated test coupon before boards carry it. Identity for each individual board is reserved for a later version.</p>
+    <p><strong>Status:</strong> v1 is a working draft. It specifies the design identity, the printed text stamp and how a link resolves. The QR mark is specified, and its module size, error correction and polarity are to be measured on a fabricated test coupon. Identity for each individual board is reserved for a later version.</p>
   </div>
 
   <h2>Read more</h2>
