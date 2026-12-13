@@ -1,4 +1,4 @@
-package main
+package mark
 
 import (
 	"errors"
@@ -6,10 +6,10 @@ import (
 	"rsc.io/qr/coding"
 )
 
-// encode makes a QR code of text in byte mode at the smallest version that fits level l, choosing the mask with
+// Encode makes a QR code of text in byte mode at the smallest version that fits level l, choosing the mask with
 // the lowest ISO/IEC 18004 penalty score as a conforming encoder does. rsc.io/qr's own Encode always uses mask 0,
 // which would print module patterns a real mark would not.
-func encode(text string, l coding.Level) (*coding.Code, error) {
+func Encode(text string, l coding.Level) (*coding.Code, error) {
 	enc := coding.String(text)
 	v := coding.Version(coding.MinVersion)
 	for ; enc.Bits(v) > v.DataBytes(l)*8; v++ {

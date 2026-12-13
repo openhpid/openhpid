@@ -24,6 +24,7 @@ import (
 	"rsc.io/qr/coding"
 
 	"github.com/openhpid/openhpid/link"
+	"github.com/openhpid/openhpid/mark"
 )
 
 // The example design from docs/design-v1.md, with the full commit the QR code carries (decision 12).
@@ -82,7 +83,7 @@ func build(url string) (map[string]string, string, error) {
 	most := 0
 	summary := ""
 	for i, c := range columns {
-		code, err := encode(url, c.level)
+		code, err := mark.Encode(url, c.level)
 		if err != nil {
 			return nil, "", err
 		}
@@ -93,7 +94,7 @@ func build(url string) (map[string]string, string, error) {
 		}
 	}
 	// Every cell is as wide as the largest mark, the code plus 6 modules a side, so columns line up within a row.
-	span := func(s float64) float64 { return float64(most+2*borderOut) * s }
+	span := func(s float64) float64 { return float64(most+2*mark.Margin) * s }
 	width := gap
 	for range columns {
 		width += span(moduleSizes[len(moduleSizes)-1]) + gap
@@ -112,10 +113,10 @@ func build(url string) (map[string]string, string, error) {
 		pitch := span(moduleSizes[len(moduleSizes)-1]) + gap
 		for i, c := range columns {
 			code := codes[i]
-			// Centre the mark in its cell; the code's top-left module sits borderOut modules in from the mark's edge.
-			pad := (cell - float64(code.Size+2*borderOut)*s) / 2
-			ox, oy := x+pad+float64(borderOut)*s, y-pad-float64(borderOut)*s
-			mark(silk, code, ox, oy, s, c.positive)
+			// Centre the mark in its cell; the code's top-left module sits mark.Margin modules in from the mark's edge.
+			pad := (cell - float64(code.Size+2*mark.Margin)*s) / 2
+			ox, oy := x+pad+float64(mark.Margin)*s, y-pad-float64(mark.Margin)*s
+			drawMark(silk, code, ox, oy, s, c.positive)
 			form := "N"
 			if c.positive {
 				form = "P"

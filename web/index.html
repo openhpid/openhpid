@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="OpenHPID is an open standard that marks a hardware board with a link to the exact design it was made from: repository and commit.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<!-- web/build.sh copies theme/theme.css and theme/logo/icon-dash.svg here from the same commit. -->
+<link rel="stylesheet" href="/theme.css">
+<title>OpenHPID: Open Hardware Provenance Identifier</title>
+</head>
+<body>
+<header class="site-header"><div>
+  <a class="brand" href="/" aria-label="OpenHPID home">
+    <svg viewBox="5 5 22 22" aria-hidden="true"><path class="m-byte" d="M13 5h6v2h-6zM5 9h6v2h-6zM13 9h6v2h-6zM21 9h6v2h-6zM5 13h6v2h-6zM21 13h6v2h-6zM5 17h6v2h-6zM13 17h6v2h-6zM21 17h6v2h-6zM21 21h6v2h-6zM5 25h6v2h-6zM13 25h6v2h-6zM21 25h3v2h-3z"/><path class="m-acc" d="M5 5h6v2h-6zM21 5h6v2h-6zM13 13h6v2h-6zM5 21h6v2h-6zM13 21h6v2h-6z"/></svg>
+    <span>Open<b>HPID</b></span>
+  </a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="https://github.com/openhpid/openhpid/blob/main/docs/design-v1.md">Spec</a></li>
+    <li><a href="https://id.openhpid.org/">Resolver</a></li>
+    <li><a href="https://github.com/openhpid/openhpid">GitHub</a></li>
+  </ul></nav>
+</div></header>
+
+<main class="col">
+  <p class="eyebrow">Open Hardware Provenance Identifier</p>
+  <h1>A mark on the board that leads back to its exact design.</h1>
+  <p class="lede">OpenHPID is an open standard for open hardware: a board carries its repository and commit, so anyone holding it can find the exact design it was made from.</p>
+
+  <h2>The problem</h2>
+  <p>An open-hardware design changes after boards are made. A board on a bench, in a drawer or in a kit says which project it came from, at best. It rarely says which revision, and almost never which commit. To repair it, reproduce it or check it against its schematic you have to guess which files it was built from.</p>
+  <p>The source is published, so the information exists. What is missing is a link from the physical board to that one point in the design's history.</p>
+
+  <h2>The idea</h2>
+  <p>When the build exports the fabrication files, it stamps them with the design's identity: the forge path of the repository, the revision and the commit. The stamp is printed on the board as a short line of text. A QR code that holds the same identity as a link is specified; its module size, error correction and polarity on silkscreen are still to be measured.</p>
+  <p>A git commit is the same in every copy of a repository, so the full commit, which the link carries, finds the design on its forge, in any mirror, or in an archive such as Software Heritage. The printed text names the repository itself, so it still leads to the design if the resolver is ever gone.</p>
+  <p>OpenHPID is not tied to one EDA tool or one forge, and there is no registry and no sign-up. A scanned link to a repository on GitHub, GitLab or Codeberg opens the commit; other forges, and lines typed in by hand, get a page with the fields and links.</p>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><strong>Stamp.</strong> The build writes the stamp into the silkscreen as it exports the Gerbers:
+      <pre><code>github.com/example/board B 1a2b3c4</code></pre>
+      That is the repository, the revision (<code>B</code>) and the first 7 characters of the commit.</li>
+    <li><strong>Link.</strong> The QR mark holds the same identity as a URL, with the full 40-character commit, in two IEC 61406-2 parameters:
+      <pre class="url"><code>https://id.openhpid.org/?<span class="k">.1P</span>=github.com/example/board&amp;<span class="k">.2P</span>=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d</code></pre>
+      <code>.1P</code> is the repository. <code>.2P</code> is the revision, then <code>!</code> and the commit.</li>
+    <li><strong>Resolve.</strong> The resolver at <a href="https://id.openhpid.org/">id.openhpid.org</a> is a static page. It reads the two parameters and opens the commit on its forge. A link with no commit, or to a forge it does not know, gets a page with the parsed fields and links instead of a redirect. You can also type the printed line into it.</li>
+  </ol>
+
+  <h2>The mark</h2>
+  <div class="figure">
+    <img src="/mark.svg" width="366" height="366" alt="QR code of the example link, in the bevelled frame">
+    <div>
+      <p>The QR code holds the link as plain text and nothing else. Around it is the bevelled frame IEC 61406-2 gives a type-level identification link: a square with its lower-right corner cut by a diagonal. It marks the code as the link to the design the board was made from, not an identifier of that one board.</p>
+      <p>This one encodes the example link above: QR version 8 at error correction Q, 4 modules of quiet zone, a 1-module frame and a 1-module light border. At 0.35 mm per module it is about 21 mm square.</p>
+      <p class="soft">OpenHPID aligns with IEC 61406 from public sources and claims no conformance.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><strong>Status:</strong> v1 is a working draft. It specifies the design identity, the printed text stamp and how a link resolves. The QR mark is specified, and its module size, error correction and polarity are to be measured on a fabricated test coupon. Identity for each individual board is reserved for a later version.</p>
+  </div>
+
+  <h2>Read more</h2>
+  <ul class="links">
+    <li><a href="https://github.com/openhpid/openhpid/blob/main/docs/design-v1.md"><span>Spec</span><small>OpenHPID v1: identity, stamping, resolution and the mark</small></a></li>
+    <li><a href="https://id.openhpid.org/"><span>Resolver</span><small>Look up a board by its printed line</small></a></li>
+    <li><a href="https://github.com/openhpid/openhpid"><span>GitHub</span><small>The spec, the Go reference package and the resolver</small></a></li>
+  </ul>
+</main>
+
+<footer class="site-footer"><div>
+  <p>The specification is licensed under CC BY 4.0, and the code under MIT. This site sets no cookies, runs no scripts and loads nothing from another origin.</p>
+</div></footer>
+</body>
+</html>
