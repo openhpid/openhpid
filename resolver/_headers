@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers for id.openhpid.org (a static file; no Workers or Functions). The same policy as
+# the page's <meta> CSP, plus what a meta tag cannot carry. HSTS starts at one day; raise it once the move is stable.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=86400
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

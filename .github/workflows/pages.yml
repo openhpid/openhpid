@@ -21,13 +21,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      - run: GOOS=js GOARCH=wasm go vet ./cmd/resolver-wasm
-      - run: go test ./...
-      # The artifact the page loads, checked against the same conformance vectors.
-      - run: GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o resolver.wasm ./cmd/resolver-wasm
-      - run: node cmd/resolver-wasm/conformance_test.mjs resolver.wasm
+      # gofmt, vet, Go tests, then the built module against the conformance vectors: the same script Cloudflare
+      # Pages runs before it deploys id.openhpid.org.
+      - run: sh resolver/build.sh test
 
   deploy:
     needs: test
@@ -50,11 +46,8 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: actions/configure-pages@v5
-      - run: |
-          mkdir _site
-          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o _site/resolver.wasm ./cmd/resolver-wasm
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" _site/
-          cp resolver/index.html resolver/app.mjs _site/
+      # The same files Cloudflare Pages serves, so GitHub Pages stays an exact fallback during the move.
+      - run: sh resolver/build.sh
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
