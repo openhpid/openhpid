@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+{{- /* The search page runs Pagefind (a script and a WebAssembly module from this origin); no other page runs any. */}}
+{{- if eq .Layout "search" }}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+{{- else }}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+{{- end }}
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/theme.css">
+{{- /* The spec is mounted from docs/ without front matter, so it has no title of its own. */}}
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ or .Title "Specification" }}: {{ site.Title }}{{ end }}</title>
+</head>
+<body>
+<header class="site-header"><div>
+  <a class="brand" href="/" aria-label="OpenHPID docs home">
+    <svg viewBox="5 5 22 22" aria-hidden="true"><path class="m-byte" d="M13 5h6v2h-6zM5 9h6v2h-6zM13 9h6v2h-6zM21 9h6v2h-6zM5 13h6v2h-6zM21 13h6v2h-6zM5 17h6v2h-6zM13 17h6v2h-6zM21 17h6v2h-6zM21 21h6v2h-6zM5 25h6v2h-6zM13 25h6v2h-6zM21 25h3v2h-3z"/><path class="m-acc" d="M5 5h6v2h-6zM21 5h6v2h-6zM13 13h6v2h-6zM5 21h6v2h-6zM13 21h6v2h-6z"/></svg>
+    <span>Open<b>HPID</b> docs</span>
+  </a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="/spec/">Spec</a></li>
+    <li><a href="/mark/">The mark</a></li>
+    <li><a href="/search/">Search</a></li>
+    <li><a href="https://id.openhpid.org/">Resolver</a></li>
+    <li><a href="https://openhpid.org/">openhpid.org</a></li>
+  </ul></nav>
+</div></header>
+{{- /* Index content pages only: not the search page or the 404. */}}
+<main class="col"{{ if not (or (eq .Layout "search") (eq .Kind "404")) }} data-pagefind-body{{ end }}>
+{{ block "main" . }}{{ end }}
+</main>
+<footer class="site-footer"><div>
+  <p>The specification is licensed under CC BY 4.0, and the code under MIT. Source: <a href="https://github.com/openhpid/openhpid">github.com/openhpid/openhpid</a>.</p>
+</div></footer>
+{{- if eq .Layout "search" }}
+<script type="module" src="/search.js"></script>
+{{- end }}
+</body>
+</html>

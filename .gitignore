@@ -20,6 +20,9 @@ coverage.*
 # Site build output (the Pages workflow and Cloudflare Pages assemble these).
 /_site/
 /_out/
+/site-docs/public/
+/site-docs/resources/
+/site-docs/.hugo_build.lock
 
 # Generated test coupons and other generated fabrication files.
 /out/

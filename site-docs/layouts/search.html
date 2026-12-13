@@ -1,0 +1,10 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+<form id="search" role="search">
+  <label for="q">Search the docs</label>
+  <input id="q" type="search" autocomplete="off" spellcheck="false">
+</form>
+<p id="status" class="soft" aria-live="polite">Type to search.</p>
+<ul id="results" class="links"></ul>
+<noscript><p>Search needs JavaScript. The spec is one page: <a href="/spec/">read it here</a>.</p></noscript>
+{{ end }}

@@ -30,6 +30,10 @@ coupon:
 web:
     sh web/build.sh
 
+# Build docs.openhpid.org into site-docs/public/, as the Cloudflare Pages build does
+docs:
+    sh site-docs/build.sh
+
 # Format the Go code (mutates the tree)
 fmt:
     gofmt -w .
