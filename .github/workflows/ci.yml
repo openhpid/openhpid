@@ -1,0 +1,26 @@
+name: CI
+
+# Tests the OpenHPID Go code and the resolver's WebAssembly build on pull requests and pushes to main. The three sites
+# (openhpid.org, docs.openhpid.org, id.openhpid.org) are built and deployed by Cloudflare Pages, not here.
+on:
+  push:
+    branches: [main]
+    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # gofmt, vet, Go tests, then the built module against the conformance vectors: the same script Cloudflare
+      # Pages runs before it deploys id.openhpid.org.
+      - run: sh resolver/build.sh
