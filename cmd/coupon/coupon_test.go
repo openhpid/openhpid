@@ -7,32 +7,9 @@ import (
 	"testing"
 
 	"github.com/openhpid/openhpid/link"
+	"github.com/openhpid/openhpid/mark"
 	"rsc.io/qr/coding"
 )
-
-// TestFrame checks the bevelled frame against IEC 61406-2 Figure 1 for a version 8 code (49 modules): inner edges
-// 4 modules out (X), outer edges 1 further (Z), inner edges stopping 6 short of their meeting point (Y), and the
-// outer diagonal 1 module from the inner one, measured across the line.
-func TestFrame(t *testing.T) {
-	outer, inner := frame(49)
-	wantInner := []pt{{-4, -4}, {53, -4}, {53, 47}, {47, 53}, {-4, 53}}
-	for i, p := range wantInner {
-		if math.Abs(inner[i].x-p.x) > 1e-9 || math.Abs(inner[i].y-p.y) > 1e-9 {
-			t.Errorf("inner[%d] = %v, want %v", i, inner[i], p)
-		}
-	}
-	if outer[0] != (pt{-5, -5}) || outer[1].x != 54 || outer[4].y != 54 {
-		t.Errorf("outer square %v, want edges at -5 and 54", outer)
-	}
-	// The diagonals are the lines x + y = c; their distance apart across the line is the frame width.
-	cIn, cOut := inner[2].x+inner[2].y, outer[2].x+outer[2].y
-	if d := (cOut - cIn) / math.Sqrt2; math.Abs(d-1) > 1e-9 {
-		t.Errorf("diagonal band %.6f modules wide, want 1", d)
-	}
-	if outer[2].x+outer[2].y != outer[3].x+outer[3].y {
-		t.Errorf("outer diagonal ends %v and %v are not on one line", outer[2], outer[3])
-	}
-}
 
 // TestBuild checks the coupon as a whole: the example link at the versions docs/design-v1.md gives for it, a board
 // within 100 by 100 mm, and Gerber files that are complete.
@@ -157,7 +134,7 @@ func inkAt(ops []op, p pt) bool {
 // frame line, the light border (P only), outside the mark, the bevel band, the open corner, and that the label
 // after the mark is still drawn in ink.
 func TestMarkForms(t *testing.T) {
-	code, err := encode(link.LinkFor(example), coding.M)
+	code, err := mark.Encode(link.LinkFor(example), coding.M)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +145,7 @@ func TestMarkForms(t *testing.T) {
 	for _, positive := range []bool{true, false} {
 		g := newGerber("Legend,Top", "Positive")
 		g.aperture(10, strokeWidth)
-		mark(g, code, ox, oy, s, positive)
+		drawMark(g, code, ox, oy, s, positive)
 		g.text("0.25 Q P", 0, 0, textHeight)
 		ops := replay(t, g.end())
 		checks := []struct {
@@ -197,98 +174,6 @@ func TestMarkForms(t *testing.T) {
 			if got := inkAt(ops, k.p); got != k.ink {
 				t.Errorf("positive=%v %s: ink %v, want %v", positive, k.what, got, k.ink)
 			}
-		}
-	}
-}
-
-// TestPenalty checks the mask-evaluation score on symbols small enough to count by hand.
-func TestPenalty(t *testing.T) {
-	grid := func(rows ...string) func(x, y int) bool {
-		return func(x, y int) bool { return rows[y][x] == '1' }
-	}
-	// 5x5 all light: rule 1 gives 3 per row and per column (30), rule 2 gives 3 per 2x2 block (48), and rule 4 gives
-	// 10 per 5% step beyond 45%: 0% dark is 9 steps (90).
-	if got := penalty(5, grid("00000", "00000", "00000", "00000", "00000")); got != 30+48+90 {
-		t.Errorf("all light: %d, want 168", got)
-	}
-	// A checkerboard has no runs, no blocks, and 13 of 25 dark (52%, no full step).
-	if got := penalty(5, grid("10101", "01010", "10101", "01010", "10101")); got != 0 {
-		t.Errorf("checkerboard: %d, want 0", got)
-	}
-	// Rule 3, one side at a time: 11x11 symbols whose first row differs in one module. The other rows alternate so
-	// no column has a run, block or pattern, and every dark proportion falls in the 45%-55% band.
-	symbol := func(first string) func(x, y int) bool {
-		rows := []string{first}
-		for i := range 10 {
-			rows = append(rows, []string{"01010101010", "10101010101"}[i%2])
-		}
-		return grid(rows...)
-	}
-	for _, c := range []struct{ side, with, without string }{
-		// The pattern at the row's start: beyond the edge counts as light, so only the right side varies.
-		{"right", "10111010000", "10111010100"},
-		// The pattern at the row's end: only the left side varies.
-		{"left", "00001011101", "01001011101"},
-	} {
-		if got := penalty(11, symbol(c.with)) - penalty(11, symbol(c.without)); got != 40 {
-			t.Errorf("light run on the %s adds %d, want 40", c.side, got)
-		}
-	}
-	// Beyond the edge counts as light: the pattern at the row's start with four light modules after it scores both
-	// sides (80) against the same row with the pattern broken.
-	if got := penalty(11, symbol("10111010000")) - penalty(11, symbol("10011010000")); got != 80 {
-		t.Errorf("pattern at the edge adds %d, want 80", got)
-	}
-	// Rule 4 at the band's edges, on 20x20 checkerboards with isolated dark modules made light: rules 1 to 3 score
-	// nothing, so the score is rule 4 alone. 45.0% and 45.5% dark are in the band; 44.75% is one step out.
-	board := func(dark int) func(x, y int) bool {
-		return func(x, y int) bool {
-			if (x+y)%2 == 1 {
-				return false
-			}
-			// 200 dark squares. Light the first 200-dark of the 25 on rows and columns divisible by 4: spaced so no
-			// run of one colour passes 3 and no 2x2 block or 1:1:3:1:1 pattern forms.
-			if x%4 == 0 && y%4 == 0 {
-				return y/4*5+x/4 >= 200-dark
-			}
-			return true
-		}
-	}
-	for _, c := range []struct {
-		dark int
-		want int
-	}{{182, 0}, {180, 0}, {179, 10}, {200, 0}} {
-		if got := penalty(20, board(c.dark)); got != c.want {
-			t.Errorf("%d/400 dark: %d, want %d", c.dark, got, c.want)
-		}
-	}
-}
-
-// TestEncodeChoosesMask checks that encode keeps the lowest-scoring of the 8 masks for the example link.
-func TestEncodeChoosesMask(t *testing.T) {
-	url := link.LinkFor(example)
-	for _, l := range []coding.Level{coding.Q, coding.M} {
-		got, err := encode(url, l)
-		if err != nil {
-			t.Fatal(err)
-		}
-		v := coding.Version((got.Size - 17) / 4)
-		least := -1
-		for m := range coding.Mask(8) {
-			p, err := coding.NewPlan(v, l, m)
-			if err != nil {
-				t.Fatal(err)
-			}
-			c, err := p.Encode(coding.String(url))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if s := penalty(c.Size, c.Black); least < 0 || s < least {
-				least = s
-			}
-		}
-		if s := penalty(got.Size, got.Black); s != least {
-			t.Errorf("level %v: chosen mask scores %d, the best of 8 scores %d", l, s, least)
 		}
 	}
 }
