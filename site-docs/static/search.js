@@ -29,7 +29,10 @@ async function run() {
     found = await pagefind.search(query);
     data = await Promise.all(found.results.slice(0, 20).map((r) => r.data()));
   } catch (e) {
-    if (mine === latest) $("status").textContent = `Search failed (${e.message}).`;
+    if (mine === latest) {
+      ul.replaceChildren();
+      $("status").textContent = `Search failed (${e.message}).`;
+    }
     return;
   }
   if (mine !== latest) return; // a newer query, or a cleared box, has come since
