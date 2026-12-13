@@ -143,8 +143,7 @@ func ParseFields(p1, p2 string) Result {
 	parts := strings.Split(repo, "/")
 	// A host name is ASCII. Checking that before lowercasing keeps a non-ASCII letter that lowercases to ASCII,
 	// such as U+0130, from passing as a known forge.
-	// U+0130 is Unicode's one unconditional special-case lowercase mapping; JavaScript applies it, Go does not.
-	host := strings.ToLower(strings.ReplaceAll(parts[0], "\u0130", "i\u0307"))
+	host := jsLower(parts[0])
 	isASCII := !strings.ContainsFunc(parts[0], func(c rune) bool { return c >= utf8.RuneSelf })
 	parts = parts[1:]
 	if !isASCII || !hostRE.MatchString(host) {
@@ -196,7 +195,7 @@ func ParseTextBlock(text string) Result {
 	}
 	path = strings.TrimRight(path, "/")
 	path = strings.TrimSuffix(path, ".git")
-	last := strings.ToLower(words[len(words)-1])
+	last := jsLower(words[len(words)-1])
 	dirty := strings.HasSuffix(last, "+dirty")
 	sha := strings.TrimSuffix(last, "+dirty")
 	if !dirty {
@@ -218,6 +217,11 @@ func ParseTextBlock(text string) Result {
 	}
 	return r
 }
+
+// jsLower lowercases as JavaScript's toLowerCase does for U+0130, Unicode's one unconditional special-case
+// lowercase mapping, which Go's strings.ToLower does not apply: "İ" becomes "i" and U+0307, not ASCII "i".
+// Without it a typed "İ" could pass as ASCII. Messages for Final_Sigma, a conditional mapping, may still differ.
+func jsLower(s string) string { return strings.ToLower(strings.ReplaceAll(s, "\u0130", "i\u0307")) }
 
 // isSpace is JavaScript's \s set (ECMA-262 WhiteSpace and LineTerminator), so a typed line splits the same
 // way in every implementation: unlike Go's unicode.IsSpace it includes U+FEFF and excludes U+0085.

@@ -77,11 +77,24 @@ function showRaw(error) {
   $("title").textContent = "The resolver could not start";
   $("status").textContent = `${error.message}. The link's values are shown as written, unchecked and not opened.`;
   $("status").className = "bad";
-  const params = new URLSearchParams(location.search.replaceAll("+", "%2B"));
+  // Keys are compared as written, as the Go parser does, so "%2E1P" is not read as ".1P".
+  const raw = (name) => {
+    for (const part of location.search.replace(/^\?/, "").split("&")) {
+      const eq = part.indexOf("=");
+      if ((eq < 0 ? part : part.slice(0, eq)) !== name) continue;
+      const value = eq < 0 ? "" : part.slice(eq + 1);
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    }
+    return null;
+  };
   const dl = $("fields");
   dl.replaceChildren();
-  row(dl, "Repository (.1P)", params.get(".1P"));
-  row(dl, "Revision and commit (.2P)", params.get(".2P"));
+  row(dl, "Repository (.1P)", raw(".1P"));
+  row(dl, "Revision and commit (.2P)", raw(".2P"));
   dl.hidden = !dl.childElementCount;
   $("links").hidden = true;
 }

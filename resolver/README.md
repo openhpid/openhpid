@@ -44,7 +44,7 @@ just wasm    # assemble the page in _site/, as the Pages workflow does
 
 ## Hosting
 
-`.github/workflows/pages.yml` runs the tests on pull requests and pushes to `main` that touch the Go code, the vectors, the page or the workflow. On a push to `main`, or a manual run from it, it builds `resolver.wasm` and publishes it to GitHub Pages with `wasm_exec.js`, `index.html` and `app.mjs`.
+`.github/workflows/pages.yml` runs the tests on pull requests and pushes to `main` that touch the Go code, the vectors, the page, the justfile or the workflow. On a push to `main`, or a manual run from it, it builds `resolver.wasm` and publishes it to GitHub Pages with `wasm_exec.js`, `index.html` and `app.mjs`.
 
 - **Custom domain:** `id.openhpid.org` is set in the repository's Pages settings, with a DNS `CNAME` record pointing `id` at `openhpid.github.io`. A custom workflow ignores any `CNAME` file.
 - **Download size:** the module is about 3 MB, or about 850 KB gzipped, fetched once per visitor before the redirect.
