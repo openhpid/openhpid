@@ -45,9 +45,7 @@ just wasm    # assemble the site in _site/ without the checks (sh resolver/build
 
 ## Hosting
 
-`id.openhpid.org` is moving from GitHub Pages to Cloudflare Pages. Both build with `resolver/build.sh`, so they serve the same files.
+`id.openhpid.org` is served by Cloudflare Pages: the `openhpid-id` project builds `main` with `sh resolver/build.sh`, which checks before it builds, so a failing test deploys nothing. It sends the headers in `_headers`. `.github/workflows/ci.yml` runs the same `sh resolver/build.sh` on pull requests and pushes to `main`.
 
-- **Cloudflare Pages:** the `openhpid-id` project builds `main` with `sh resolver/build.sh`, which checks before it builds, so a failing test deploys nothing. It sends the headers in `_headers`.
-- **GitHub Pages:** `.github/workflows/pages.yml` runs `sh resolver/build.sh` on pull requests and pushes. On `main` it publishes the output of `sh resolver/build.sh --no-test`. It stays configured for `id.openhpid.org` as the fallback until the move is done.
 - **Download size:** the module is about 3 MB, or about 850 KB gzipped, fetched once per visitor before the redirect.
 - **Other hosts:** any static host that serves `_site/` works. `_headers` is Cloudflare's format; elsewhere the `<meta>` CSP still applies.
