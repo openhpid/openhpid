@@ -362,8 +362,7 @@ project-specific terms 2026-12-13.
     that 5.4 does not reach it is likely but unconfirmed.
 - **The published Part 2 text:** clause 8 was read from a translation of the final draft. Its Figure 1
   uses the same X, Y and Z as DIN SPEC 91406 Figure 6, apart from the corner (and X ≥ 4 where DIN
-  gives 4). Confirm against IEC 61406-2:2024 when a copy
-  is at hand.
+  gives 4). Confirm against IEC 61406-2:2024 when a copy is at hand.
 - **A data identifier for the commit:** whether to apply to the MH10 Data Identifier Maintenance
   Committee for a new identifier for a source revision (a VCS commit), so the commit need not share `2P`
   with the revision.
