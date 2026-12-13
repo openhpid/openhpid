@@ -1,7 +1,8 @@
 # OpenHPID v1: design notes
 
-Status: working draft, 2026-12-13. It supersedes the token design in `spec-notes.md`, which stays as the
-record of the first idea. How individual projects implement it is in `adopters/`.
+Status: working draft, 2026-12-13. It supersedes the token design in `spec-notes.md` at the repo root,
+which stays as the record of the first idea. How individual projects implement it is in `adopters/`; the
+first adopter is FEAST (`adopters/feast.md`).
 
 ## Goal
 
@@ -17,6 +18,9 @@ Decided:
   reserved, not specified.
 - **Standards.** v1 aligns with IEC 61406 (Identification Link) from public sources. It claims no
   conformance until someone has read the full text.
+- **Version control.** v1 assumes the design lives in a git repository: commits, tags, and "tracked"
+  files are git's. Commits are SHA-1 object IDs (40 hex characters); git's SHA-256 object format
+  (64 hex) is not covered yet (still open).
 
 ## Three layers
 
@@ -25,7 +29,7 @@ different processes, so v1 separates them.
 
 | Layer | Identifies | Same on every board of a run? | Marked by | v1 |
 |---|---|---|---|---|
-| Design | The source: repo + commit that produced the fabrication files | Yes | Silkscreen, stamped at export | Specified |
+| Design | The source: repo + commit that produced the fabrication files | Yes | Usually silkscreen, stamped at export | Specified |
 | Unit | One physical board | No | Fab serialization, laser, label, or the MCU's factory unique ID | Reserved |
 | Resolution | Where a scan or a typed ID leads | n/a | A URL and a resolver | Specified |
 
@@ -64,13 +68,15 @@ A board file cannot contain its own commit's SHA, so the build injects the stamp
 fabrication files. Most EDA tools can do this with a text variable or field on the silkscreen. These are
 the requirements on any build that stamps:
 
-- **Text.** One line: `<forge path>[ <board>] <revision> <commit>`.
+- **Text.** `<forge path>[ <board>] <revision> <commit>`, usually on silkscreen, on one line where the
+  board allows it. How to break it on a board too narrow for one line is open.
 - **What the commit field holds:**
-  - the first 7 hex characters of the commit the outputs were made from;
-  - with `+dirty` after it when a tracked source file differs from that commit;
-  - a visible placeholder (such as `PR-<n> preview`) instead of a commit, for a build that does not come
-    from a commit boards are ordered from. A pull request build, for example, checks out a merge commit
-    that never lands on a branch.
+  - for a build of a commit that exists in the repository (a branch, a tag, or a local checkout): the
+    first 7 hex characters of that commit, with `+dirty` after it when a tracked source file differs from
+    it;
+  - for a build of a commit that never lands in the repository, such as the merge preview a forge builds
+    for a pull or merge request: a visible placeholder instead of a commit, such as `PR-<n> preview`. A
+    placeholder's last word must not read as a commit (7 to 40 lowercase hex characters).
 - **Unstamped files.** Files plotted outside the build say so, for example `UNSTAMPED`.
 - **Computed once, early.** The stamp is computed once per build, before the build writes anything to
   the source tree. A tool that writes the value back into a tracked project file must not count that
@@ -81,16 +87,16 @@ the requirements on any build that stamps:
 - **Forks.** A fork's build names the fork, so its stamp leads to the commit it was built from.
 - **Short SHA.** The SHA is printed at 7 hex characters. A build that checks out one commit cannot test
   uniqueness, so whatever builds the manifest, with full history, checks for collisions (still open).
-- **Ordering (recommended).** Boards are ordered from tagged builds, whose outputs are kept (see Old
-  outputs).
+- **Ordering.** Policy: boards are ordered from tagged builds, whose outputs are kept (see Old outputs).
+  A build of the default branch still stamps its commit, but it is not a release.
 
 ## Resolution
 
 Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix once v1 adds one (decision
 3). Until then the text block is typed into the resolver.
 
-- **Host.** `openhpid.org`, registered 2026-12-10. Printed links will use a subdomain such as
-  `id.openhpid.org`.
+- **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed links will use a
+  subdomain such as `id.openhpid.org`.
 - **URL (decision 13).** Everything a scanner needs is in IEC 61406-2 parameters, named by ANSI MH10.8.2
   data identifiers, one value and one meaning each. The path is empty:
 
@@ -120,7 +126,8 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     - Part 1's character rules (ILS-7, Annex A) are not in the preview.
     - The mapping also removes any `!`.
   - **Literal string.** The URL is written as a literal string. A stock URL encoder would escape `/` and
-    `!` (`%2F`, `%21`), which decode to the same values but lengthen the URL.
+    `!` (`%2F`, `%21`), which decode to the same values but lengthen the URL: 106 characters instead of
+    100 for the example.
 - **Static resolver, no sign-up** (`../resolver/`).
   - It reads the parameters and sends the browser to the forge's page for the commit.
   - It needs only static hosting, so it can move between hosts.
@@ -132,7 +139,8 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
 - **QR size.** It grows with the repo path. The example URL is 100 characters: QR version 6 (41 by 41
   modules) at error correction M, and version 8 (49 by 49) at Q. With a 7-character commit it is
   67 characters: version 5 at M and version 6 at Q. (These figures are from the ISO/IEC 18004 byte-mode
-  capacities.) The printed size follows from the module size the silkscreen can hold, which needs a test
+  capacities. An encoder may raise the error-correction level when the version has room, so "at M" means
+  at least M.) The printed size follows from the module size the marking can hold, which needs a test
   print.
 - **Manifest, optional, in the project's repo.** A project that publishes an OpenHPID manifest file in
   its own repo gets a richer page. For each stamped commit the manifest lists the revision, links to its
@@ -243,15 +251,18 @@ project-specific terms 2026-12-13.
    - the resolver is static and movable;
    - a copy of the outputs is checked by hash against the manifest, not trusted for where it came from.
 6. **Stamp once, early:** computed once per build, before the build writes to the source tree; a tool's
-   own write of the stamp into a tracked file is not counted as a change.
-7. **Which builds stamp a commit:** builds of a commit that boards are ordered from, at 7 hex characters.
-   Other builds, such as pull requests, print a placeholder; a build from uncommitted changes adds
-   `+dirty`. Boards are ordered from tagged builds (recommended).
+   own write of the stamp into a tracked file is not counted as a change, and neither are the files the
+   build generates.
+7. **Which builds stamp a commit:** any build of a commit that exists in the repository, local ones
+   included, stamps that commit at 7 hex characters, with `+dirty` if tracked files differ from it. A
+   build of a commit that never lands in the repository, such as a pull or merge request's merge preview,
+   prints a placeholder. Policy: boards are ordered from tagged builds.
 8. **Stamp contents:** repo path, board (when a repo has several), revision in the project's own scheme,
    and commit. Unstamped files say so.
 9. **Host always printed:** `github.com/owner/repo`, `codeberg.org/…`, `gitlab.com/group/sub/repo`.
 10. **Resolver:** redirects with no sign-up to the commit page of a repository on forges whose URL
-    pattern it knows. Other hosts, and links without a commit, get a page instead. An optional manifest
+    pattern it knows. Other hosts get a page instead, and so do links without a commit (clarified
+    2026-12-13, when the resolver was built). An optional manifest
     in the project's own repo gives a richer page. URL shape: decision 13.
 11. **Old outputs:** release assets per tag on the hosting forge, with sha256 in the manifest to verify
     copies. Source is recoverable by full SHA from any mirror or archive (by the 7-character prefix only
@@ -290,3 +301,7 @@ project-specific terms 2026-12-13.
   short-SHA collisions.
 - **More forges for the resolver:** the commit URL pattern of each forge it should know beyond GitHub,
   GitLab and Codeberg.
+- **Narrow boards:** how to break the text over two lines, or shorten it, on a board too narrow for the
+  longest stamp on one line.
+- **SHA-256 git:** commits in git's SHA-256 object format are 64 hex characters; the URL, the resolver
+  and the 7-character text block assume SHA-1.
