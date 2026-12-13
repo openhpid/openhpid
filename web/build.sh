@@ -4,6 +4,6 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p _out
-cp web/index.html web/_headers web/mark.svg _out/
+cp web/index.html web/404.html web/_headers web/mark.svg _out/
 cp theme/theme.css _out/theme.css
 cp theme/logo/icon-dash.svg _out/icon.svg

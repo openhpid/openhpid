@@ -22,8 +22,13 @@ func TestFrame(t *testing.T) {
 			t.Errorf("inner[%d] = %v, want %v", i, inner[i], p)
 		}
 	}
-	if outer[0] != (Point{-5, -5}) || outer[1].X != 54 || outer[4].Y != 54 {
-		t.Errorf("outer square %v, want edges at -5 and 54", outer)
+	// Outer edges 1 module out; the outer diagonal x + y = 100 + sqrt2 meets them at 54 - (6.586...).
+	d := 100 + math.Sqrt2 - 54
+	wantOuter := []Point{{-5, -5}, {54, -5}, {54, d}, {d, 54}, {-5, 54}}
+	for i, p := range wantOuter {
+		if math.Abs(outer[i].X-p.X) > 1e-9 || math.Abs(outer[i].Y-p.Y) > 1e-9 {
+			t.Errorf("outer[%d] = %v, want %v", i, outer[i], p)
+		}
 	}
 	// The diagonals are the lines x + y = c; their distance apart across the line is the frame width.
 	cIn, cOut := inner[2].X+inner[2].Y, outer[2].X+outer[2].Y
@@ -128,7 +133,7 @@ func TestEncodeChoosesMask(t *testing.T) {
 	}
 }
 
-// TestSVG checks the SVG mark: a viewBox of the code plus Border modules a side, the frame outline from Frame, and
+// TestSVG checks the SVG mark: a viewBox of the code plus Margin modules a side, the frame outline from Frame, and
 // module runs that cover exactly the dark modules.
 func TestSVG(t *testing.T) {
 	code, err := Encode("https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4", coding.Q)
@@ -137,15 +142,71 @@ func TestSVG(t *testing.T) {
 	}
 	n := code.Size
 	svg := SVG(code, `a <title> & "quote"`)
-	if want := fmt.Sprintf(`viewBox="%d %d %d %d"`, -Border, -Border, n+2*Border, n+2*Border); !strings.Contains(svg, want) {
+	if want := fmt.Sprintf(`viewBox="%d %d %d %d"`, -Margin, -Margin, n+2*Margin, n+2*Margin); !strings.Contains(svg, want) {
 		t.Errorf("no %s", want)
 	}
 	if !strings.Contains(svg, "&lt;title&gt; &amp; &#34;quote&#34;") {
 		t.Error("title not escaped")
 	}
-	outer, inner := Frame(n)
-	if !strings.Contains(svg, `d="`+path(outer)+path(inner)+`"`) {
-		t.Error("frame outline differs from Frame")
+	// The white field covers the whole mark.
+	if want := fmt.Sprintf(`<rect x="%d" y="%d" width="%d" height="%d" fill="#fff"/>`, -Margin, -Margin, n+2*Margin, n+2*Margin); !strings.Contains(svg, want) {
+		t.Errorf("no white field %s", want)
+	}
+	// Read the frame path as a renderer would, with the fill rule the SVG declares, and sample it.
+	frameTag := svg[strings.Index(svg, `<path fill="#111"`):]
+	frameTag = frameTag[:strings.Index(frameTag, "/>")]
+	evenOdd := strings.Contains(frameTag, `fill-rule="evenodd"`)
+	d := frameTag[strings.Index(frameTag, `d="`)+3:]
+	d = d[:strings.Index(d, `"`)]
+	var polys [][]Point
+	for _, sub := range strings.Split(strings.TrimSuffix(d, "Z"), "Z") {
+		var poly []Point
+		for _, cmd := range strings.FieldsFunc(sub, func(r rune) bool { return r == 'M' || r == 'L' }) {
+			var p Point
+			if _, err := fmt.Sscanf(cmd, "%f %f", &p.X, &p.Y); err != nil {
+				t.Fatalf("bad path command %q: %v", cmd, err)
+			}
+			poly = append(poly, p)
+		}
+		polys = append(polys, poly)
+	}
+	inFrame := func(p Point) bool {
+		winding, crossings := 0, 0
+		for _, poly := range polys {
+			for i, j := 0, len(poly)-1; i < len(poly); j, i = i, i+1 {
+				a, b := poly[j], poly[i]
+				if (a.Y > p.Y) != (b.Y > p.Y) && p.X < (b.X-a.X)*(p.Y-a.Y)/(b.Y-a.Y)+a.X {
+					crossings++
+					if b.Y > a.Y {
+						winding++
+					} else {
+						winding--
+					}
+				}
+			}
+		}
+		if evenOdd {
+			return crossings%2 == 1
+		}
+		return winding != 0
+	}
+	h := float64(n) / 2
+	c := (2*float64(n) + 2 + math.Sqrt2/2) / 2 // a point on the bevel band's centre line
+	for _, k := range []struct {
+		what string
+		p    Point
+		dark bool
+	}{
+		{"code area", Point{h, h}, false},
+		{"quiet zone", Point{h, -2}, false},
+		{"frame line", Point{h, -4.5}, true},
+		{"light border", Point{h, -5.5}, false},
+		{"bevel band", Point{c, c}, true},
+		{"open corner", Point{float64(n) + 4.6, float64(n) + 4.6}, false},
+	} {
+		if got := inFrame(k.p); got != k.dark {
+			t.Errorf("%s at %v: frame %v, want %v", k.what, k.p, got, k.dark)
+		}
 	}
 	// Replay the module runs "M<x> <y>h<w>v1h-<w>Z" and compare them with the bitmap.
 	modules := svg[strings.LastIndex(svg, `d="`)+3:]

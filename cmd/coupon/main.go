@@ -94,7 +94,7 @@ func build(url string) (map[string]string, string, error) {
 		}
 	}
 	// Every cell is as wide as the largest mark, the code plus 6 modules a side, so columns line up within a row.
-	span := func(s float64) float64 { return float64(most+2*mark.Border) * s }
+	span := func(s float64) float64 { return float64(most+2*mark.Margin) * s }
 	width := gap
 	for range columns {
 		width += span(moduleSizes[len(moduleSizes)-1]) + gap
@@ -113,9 +113,9 @@ func build(url string) (map[string]string, string, error) {
 		pitch := span(moduleSizes[len(moduleSizes)-1]) + gap
 		for i, c := range columns {
 			code := codes[i]
-			// Centre the mark in its cell; the code's top-left module sits mark.Border modules in from the mark's edge.
-			pad := (cell - float64(code.Size+2*mark.Border)*s) / 2
-			ox, oy := x+pad+float64(mark.Border)*s, y-pad-float64(mark.Border)*s
+			// Centre the mark in its cell; the code's top-left module sits mark.Margin modules in from the mark's edge.
+			pad := (cell - float64(code.Size+2*mark.Margin)*s) / 2
+			ox, oy := x+pad+float64(mark.Margin)*s, y-pad-float64(mark.Margin)*s
 			drawMark(silk, code, ox, oy, s, c.positive)
 			form := "N"
 			if c.positive {

@@ -9,7 +9,8 @@ import (
 
 // TestRun checks that mark draws a valid link and refuses anything the resolver would not accept.
 func TestRun(t *testing.T) {
-	good := "https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4"
+	const sha = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"
+	good := "https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!" + sha
 	out := filepath.Join(t.TempDir(), "m.svg")
 	if err := run([]string{good}, "M", out); err != nil {
 		t.Fatal(err)
@@ -26,6 +27,12 @@ func TestRun(t *testing.T) {
 		{[]string{"https://example.org/?.1P=github.com/o/r"}, "Q", "must start with"},
 		{[]string{"https://id.openhpid.org/?.1P=evil.com@github.com/o/r"}, "Q", "not a valid link"},
 		{[]string{good}, "L", "level must be Q or M"},
+		{[]string{"https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4"}, "Q", "full 40-character commit"},
+		{[]string{"https://id.openhpid.org/?.1P=github.com/example/board&.2P=B"}, "Q", "full 40-character commit"},
+		{[]string{"https://id.openhpid.org/?.1P=github.com/example/board"}, "Q", "full 40-character commit"},
+		{[]string{"https://id.openhpid.org/?.1P=github.com%2Fexample%2Fboard&.2P=B%21" + sha}, "Q", "write the link as"},
+		{[]string{good + "&utm=x"}, "Q", "write the link as"},
+		{[]string{"https://id.openhpid.org/?.2P=B!" + sha + "&.1P=github.com/example/board"}, "Q", "write the link as"},
 	} {
 		err := run(c.args, c.level, filepath.Join(t.TempDir(), "x.svg"))
 		if err == nil || !strings.Contains(err.Error(), c.want) {

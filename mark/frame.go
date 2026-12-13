@@ -8,10 +8,12 @@ import "math"
 // The mark around a code of n modules, in modules from the code's top-left corner, y down (IEC 61406-2 clause 8.1,
 // Figure 1; DIN SPEC 91406 Req. 9 and 15).
 const (
-	Quiet     = 4                     // X: quiet zone, code to the frame's inner edge
-	FrameLine = 1                     // Z: frame line width, the diagonal included
-	Bevel     = 6                     // Y: the inner edges stop this far short of their meeting point
-	Border    = Quiet + FrameLine + 1 // the mark's half-margin with the 1-module light border
+	Quiet       = 4 // X: quiet zone, code to the frame's inner edge
+	FrameLine   = 1 // Z: frame line width, the diagonal included
+	Bevel       = 6 // Y: the inner edges stop this far short of their meeting point
+	LightBorder = 1 // the light band outside the frame, for a dark background (DIN SPEC 91406 Req. 15)
+	// Margin is the whole distance from the code's edge to the mark's outer edge: quiet zone, frame and light border.
+	Margin = Quiet + FrameLine + LightBorder
 )
 
 // Point is a position in modules from the code's top-left corner, y down.

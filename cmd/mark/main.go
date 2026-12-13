@@ -6,7 +6,9 @@
 //
 //	go run ./cmd/mark [-level Q|M] [-o mark.svg] 'https://id.openhpid.org/?.1P=...&.2P=...'
 //
-// The link must be one the resolver accepts; mark refuses anything else rather than draw a mark that leads nowhere.
+// The link must be one the resolver accepts, with the full 40-character commit (decision 12), and written exactly as
+// link.LinkFor writes it: no %-encoding (DIN SPEC 91406 Req. 5.2), no extra parameters, .1P before .2P. mark refuses
+// anything else rather than print a mark the spec does not allow.
 package main
 
 import (
@@ -40,13 +42,20 @@ func run(args []string, level, out string) error {
 	if !ok {
 		return fmt.Errorf("the link must start with %s", link.Base)
 	}
-	if r := link.ParseQuery(query); !r.OK {
+	r := link.ParseQuery(query)
+	if !r.OK {
 		return fmt.Errorf("not a valid link: %s", r.Error)
 	}
-	l := map[string]coding.Level{"Q": coding.Q, "M": coding.M}[level]
+	if len(r.Commit) != 40 {
+		return fmt.Errorf("the mark carries the full 40-character commit; this link has %q", r.Commit)
+	}
+	if canonical := link.LinkFor(r); url != canonical {
+		return fmt.Errorf("write the link as %s", canonical)
+	}
 	if level != "Q" && level != "M" {
 		return fmt.Errorf("level must be Q or M, not %q", level)
 	}
+	l := map[string]coding.Level{"Q": coding.Q, "M": coding.M}[level]
 	code, err := mark.Encode(url, l)
 	if err != nil {
 		return err

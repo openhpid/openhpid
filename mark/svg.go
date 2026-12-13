@@ -13,7 +13,7 @@ import (
 // as a positive image on any page. title becomes the SVG's accessible name.
 func SVG(code *coding.Code, title string) string {
 	n := code.Size
-	b := Border
+	b := Margin
 	var s strings.Builder
 	fmt.Fprintf(&s, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="%d %d %d %d" role="img" aria-labelledby="mark-title">`,
 		-b, -b, n+2*b, n+2*b)

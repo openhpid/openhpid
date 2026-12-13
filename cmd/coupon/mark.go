@@ -21,7 +21,7 @@ func drawMark(g *gerber, code *coding.Code, ox, oy, s float64, positive bool) {
 	}
 	n := code.Size
 	outer, inner := mark.Frame(n)
-	b := float64(mark.Border)
+	b := float64(mark.Margin)
 	nb := float64(n) + b
 	field := []mark.Point{{X: -b, Y: -b}, {X: nb, Y: -b}, {X: nb, Y: nb}, {X: -b, Y: nb}}
 	modules := func(dark bool) {
