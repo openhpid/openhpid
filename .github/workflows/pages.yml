@@ -5,9 +5,9 @@ name: Resolver
 on:
   push:
     branches: [main]
-    paths: ["go.mod", "link/**", "cmd/resolver-wasm/**", "testdata/**", "resolver/**", ".github/workflows/pages.yml"]
+    paths: ["go.mod", "justfile", "link/**", "cmd/resolver-wasm/**", "testdata/**", "resolver/**", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["go.mod", "link/**", "cmd/resolver-wasm/**", "testdata/**", "resolver/**", ".github/workflows/pages.yml"]
+    paths: ["go.mod", "justfile", "link/**", "cmd/resolver-wasm/**", "testdata/**", "resolver/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

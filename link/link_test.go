@@ -137,3 +137,22 @@ func TestRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+// TestRevisionCharacters checks that each character outside the revision set becomes one "-", a character outside
+// the Basic Multilingual Plane included. The former JavaScript gave two, one for each UTF-16 code unit.
+func TestRevisionCharacters(t *testing.T) {
+	r := ParseTextBlock("github.com/o/r B \U0001F600 1a2b3c4d")
+	if !r.OK || r.Revision != "B--" {
+		t.Fatalf("got %+v, want revision B--", r)
+	}
+}
+
+// TestHostIsASCII checks that a host with a non-ASCII letter is refused even when it lowercases to ASCII. The
+// former JavaScript accepted U+212A (Kelvin sign) as "k", reading a host that is not the one written.
+func TestHostIsASCII(t *testing.T) {
+	for _, q := range []string{"?.1P=%E2%84%AAexample.com/o/r&.2P=B!1a2b3c4d", "?.1P=g%C4%B0thub.com/o/r&.2P=B!1a2b3c4d"} {
+		if r := ParseQuery(q); r.OK {
+			t.Errorf("%s: accepted as %+v", q, r)
+		}
+	}
+}

@@ -10,7 +10,7 @@ The **Open Hardware Provenance Identifier** (OpenHPID) is a mark on an open-hard
 - `cmd/resolver-wasm/`: the `link` package compiled to WebAssembly for the resolver page.
 - `resolver/`: the resolver page served at `id.openhpid.org`.
 
-`just check` and `just test` run what CI runs. `refs/` is ignored, for local reference documents that are not ours to publish.
+`just check` and `just test` run what CI runs, plus golangci-lint when it is installed. `refs/` is ignored, for local reference documents that are not ours to publish.
 
 ## License
 

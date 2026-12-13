@@ -29,10 +29,11 @@ for (const v of vectors) {
       }
     : { ok: false, error: w.error };
   const pick = w.ok ? got : { ok: got.ok, error: got.error };
-  const norm = (o) => JSON.stringify(o, Object.keys(o).sort());
-  if (JSON.stringify(sortDeep(pick)) !== JSON.stringify(sortDeep(want))) {
+  const g = JSON.stringify(sortDeep(pick));
+  const w2 = JSON.stringify(sortDeep(want));
+  if (g !== w2) {
     failed++;
-    console.error(`FAIL ${v.kind} ${JSON.stringify(v.input)}\n  got  ${norm(pick)}\n  want ${norm(want)}`);
+    console.error(`FAIL ${v.kind} ${JSON.stringify(v.input)}\n  got  ${g}\n  want ${w2}`);
   }
 }
 

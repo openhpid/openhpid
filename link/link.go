@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // Base is the resolver's address; LinkFor builds links on it.
@@ -113,8 +114,9 @@ func param(query, name string) (value string, found, ok bool) {
 		if key != name {
 			continue
 		}
+		// Escapes must decode to valid UTF-8, as JavaScript's decodeURIComponent requires.
 		v, err := url.PathUnescape(val)
-		if err != nil {
+		if err != nil || !utf8.ValidString(v) {
 			return "", true, false
 		}
 		return v, true, true
@@ -139,9 +141,13 @@ func ParseQuery(query string) Result {
 func ParseFields(p1, p2 string) Result {
 	repo, board := splitLast(p1)
 	parts := strings.Split(repo, "/")
-	host := strings.ToLower(parts[0])
+	// A host name is ASCII. Checking that before lowercasing keeps a non-ASCII letter that lowercases to ASCII,
+	// such as U+0130, from passing as a known forge.
+	// U+0130 is Unicode's one unconditional special-case lowercase mapping; JavaScript applies it, Go does not.
+	host := strings.ToLower(strings.ReplaceAll(parts[0], "\u0130", "i\u0307"))
+	isASCII := !strings.ContainsFunc(parts[0], func(c rune) bool { return c >= utf8.RuneSelf })
 	parts = parts[1:]
-	if !hostRE.MatchString(host) {
+	if !isASCII || !hostRE.MatchString(host) {
 		shown := repo
 		if len(parts) > 0 {
 			shown = host
@@ -178,12 +184,16 @@ func ParseFields(p1, p2 string) Result {
 // revision comes before it, so "path 20261213" is a revision. A board is not told apart from a multi-word
 // revision, so it is folded into the revision. "+dirty" marks a build from uncommitted changes.
 func ParseTextBlock(text string) Result {
-	words := strings.Fields(text)
+	words := strings.FieldsFunc(text, isSpace)
 	if len(words) == 0 {
 		return fail("Type the line printed on the board.")
 	}
 	path := words[0]
-	path = strings.TrimPrefix(strings.TrimPrefix(path, "http://"), "https://")
+	if rest, ok := strings.CutPrefix(path, "http://"); ok {
+		path = rest
+	} else {
+		path = strings.TrimPrefix(path, "https://")
+	}
 	path = strings.TrimRight(path, "/")
 	path = strings.TrimSuffix(path, ".git")
 	last := strings.ToLower(words[len(words)-1])
@@ -207,6 +217,16 @@ func ParseTextBlock(text string) Result {
 		r.Dirty = true
 	}
 	return r
+}
+
+// isSpace is JavaScript's \s set (ECMA-262 WhiteSpace and LineTerminator), so a typed line splits the same
+// way in every implementation: unlike Go's unicode.IsSpace it includes U+FEFF and excludes U+0085.
+func isSpace(c rune) bool {
+	switch c {
+	case '\t', '\n', '\v', '\f', '\r', ' ', 0x00A0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF:
+		return true
+	}
+	return c >= 0x2000 && c <= 0x200A
 }
 
 // Target returns where a parsed design leads. It must only be called on an OK result.

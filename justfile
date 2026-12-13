@@ -1,4 +1,4 @@
-# OpenHPID task runner. CI (.github/workflows/pages.yml) runs the same checks.
+# OpenHPID task runner. CI (.github/workflows/pages.yml) runs the same checks except golangci-lint.
 
 default:
     @just --list

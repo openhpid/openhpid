@@ -60,17 +60,30 @@ function show(r, redirectNow) {
 
 async function load() {
   const go = new globalThis.Go();
-  let module;
-  try {
-    module = await WebAssembly.instantiateStreaming(fetch("resolver.wasm"), go.importObject);
-  } catch {
-    // A host that does not serve application/wasm cannot stream; compile from the bytes instead.
-    const res = await fetch("resolver.wasm");
-    module = await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
-  }
+  const res = await fetch("resolver.wasm");
+  if (!res.ok) throw new Error(`resolver.wasm could not be loaded (HTTP ${res.status})`);
+  // Streaming compilation needs the application/wasm type; a host that serves another compiles from the bytes.
+  const streamable = (res.headers.get("content-type") || "").startsWith("application/wasm");
+  const module = streamable
+    ? await WebAssembly.instantiateStreaming(res, go.importObject)
+    : await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
   go.run(module.instance);
   if (!globalThis.openhpid) throw new Error("the resolver module did not start");
   return globalThis.openhpid;
+}
+
+// Without the module, show the link's raw values as text, unchecked, so a printed link still names its design.
+function showRaw(error) {
+  $("title").textContent = "The resolver could not start";
+  $("status").textContent = `${error.message}. The link's values are shown as written, unchecked and not opened.`;
+  $("status").className = "bad";
+  const params = new URLSearchParams(location.search.replaceAll("+", "%2B"));
+  const dl = $("fields");
+  dl.replaceChildren();
+  row(dl, "Repository (.1P)", params.get(".1P"));
+  row(dl, "Revision and commit (.2P)", params.get(".2P"));
+  dl.hidden = !dl.childElementCount;
+  $("links").hidden = true;
 }
 
 let api;
@@ -78,9 +91,7 @@ try {
   if (location.search) $("status").textContent = "Reading the link…";
   api = await load();
 } catch (e) {
-  $("title").textContent = "The resolver could not start";
-  $("status").textContent = `${e.message}. The link's .1P parameter names the repository and .2P the revision and commit.`;
-  $("status").className = "bad";
+  showRaw(e);
 }
 
 if (api) {
