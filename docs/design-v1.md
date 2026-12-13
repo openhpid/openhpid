@@ -358,7 +358,7 @@ project-specific terms 2026-12-13.
     within their purpose; DIN gives no ruling.
   - Req. 5.4 forbids character combinations given a special meaning by another RFC. Its example is
     punycode, whose special meaning attaches to `xn--` at the start of a host label. Mapping a
-    revision's other characters to "-" can produce "--" in `.2P`, which is not in a host. The reading
+    revision's other characters to `-` can produce `--` in `.2P`, which is not in a host. The reading
     that 5.4 does not reach it is likely but unconfirmed.
 - **The published Part 2 text:** clause 8 was read from a translation of the final draft. Its Figure 1
   uses the same X, Y and Z as DIN SPEC 91406 Figure 6, apart from the corner (and X ≥ 4 where DIN

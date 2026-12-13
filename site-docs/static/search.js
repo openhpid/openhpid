@@ -5,8 +5,12 @@ const $ = (id) => document.getElementById(id);
 let pagefind;
 try {
   pagefind = await import("/pagefind/pagefind.js");
+  // Run in this page, not a worker: a worker takes its CSP from its own response, which allows no script, so the
+  // only page that runs code is this one.
+  await pagefind.options({ noWorker: true });
   await pagefind.init();
 } catch (e) {
+  pagefind = undefined;
   $("status").textContent = `Search could not start (${e.message}).`;
 }
 
@@ -14,15 +18,21 @@ let latest = 0;
 async function run() {
   const query = $("q").value.trim();
   const ul = $("results");
+  const mine = ++latest;
   if (!pagefind || !query) {
     ul.replaceChildren();
     if (pagefind) $("status").textContent = "Type to search.";
     return;
   }
-  const mine = ++latest;
-  const found = await pagefind.search(query);
-  const data = await Promise.all(found.results.slice(0, 20).map((r) => r.data()));
-  if (mine !== latest) return; // a newer query has started
+  let found, data;
+  try {
+    found = await pagefind.search(query);
+    data = await Promise.all(found.results.slice(0, 20).map((r) => r.data()));
+  } catch (e) {
+    if (mine === latest) $("status").textContent = `Search failed (${e.message}).`;
+    return;
+  }
+  if (mine !== latest) return; // a newer query, or a cleared box, has come since
   ul.replaceChildren(
     ...data.map((d) => {
       const li = document.createElement("li");

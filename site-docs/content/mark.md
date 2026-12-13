@@ -25,8 +25,9 @@ square at 0.35 mm per module.
 
 ## On a board
 
-White silkscreen on dark solder mask is a light-on-dark image. The spec prefers the positive form: a filled
-silkscreen field with the dark modules and the frame left as gaps in the ink.
+`cmd/mark` draws the positive image, dark on white, as for a label or a screen. White silkscreen on dark solder
+mask inverts that: ink is the light colour. The spec prefers a positive image there too, which on a board means a
+filled silkscreen field with the dark modules and the frame left as gaps in the ink, inside a 1-module ink border.
 
 What module size, error correction and polarity a fab's silkscreen can hold is still open. `cmd/coupon` writes
 Gerber files for a test coupon with the example link at 0.20, 0.25, 0.30 and 0.35 mm modules, at Q and M, in both

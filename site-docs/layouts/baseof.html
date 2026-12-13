@@ -29,7 +29,8 @@
     <li><a href="https://openhpid.org/">openhpid.org</a></li>
   </ul></nav>
 </div></header>
-<main class="col" data-pagefind-body>
+{{- /* Index content pages only: not the search page or the 404. */}}
+<main class="col"{{ if not (or (eq .Layout "search") (eq .Kind "404")) }} data-pagefind-body{{ end }}>
 {{ block "main" . }}{{ end }}
 </main>
 <footer class="site-footer"><div>
