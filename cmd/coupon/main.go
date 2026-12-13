@@ -9,7 +9,9 @@
 //
 // Each label reads "<module mm> <level> <form>". Form P is positive: a filled ink field with the dark modules and
 // the frame left as gaps, and a 1-module light border (DIN SPEC 91406 Req. 15). Form N is the plain form: modules
-// and frame printed in ink, which on dark solder mask is light on dark (Req. 16).
+// and frame printed in ink, which on dark solder mask is light on dark (Req. 16). Both forms assume white
+// silkscreen on a dark solder mask (green, black, blue or similar): order the board that way, since a Gerber file
+// cannot say so.
 package main
 
 import (
@@ -19,7 +21,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"rsc.io/qr"
+	"rsc.io/qr/coding"
 
 	"github.com/openhpid/openhpid/link"
 )
@@ -37,14 +39,14 @@ var example = link.Result{
 var (
 	moduleSizes = []float64{0.20, 0.25, 0.30, 0.35} // mm
 	columns     = []struct {
-		level    qr.Level
+		level    coding.Level
 		name     string
 		positive bool
 	}{
-		{qr.Q, "Q", true},
-		{qr.Q, "Q", false},
-		{qr.M, "M", true},
-		{qr.M, "M", false},
+		{coding.Q, "Q", true},
+		{coding.Q, "Q", false},
+		{coding.M, "M", true},
+		{coding.M, "M", false},
 	}
 )
 
@@ -76,11 +78,11 @@ func main() {
 
 // build lays out the coupon and returns its Gerber files by name, and a summary of what it holds.
 func build(url string) (map[string]string, string, error) {
-	codes := make([]*qr.Code, len(columns))
+	codes := make([]*coding.Code, len(columns))
 	most := 0
 	summary := ""
 	for i, c := range columns {
-		code, err := qr.Encode(url, c.level)
+		code, err := encode(url, c.level)
 		if err != nil {
 			return nil, "", err
 		}

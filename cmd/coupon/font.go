@@ -24,7 +24,7 @@ var glyphs = map[rune][][]pt{
 const (
 	glyphHeight  = 6
 	glyphAdvance = 6
-	strokeWidth  = 0.15 // mm, the usual silkscreen minimum line width
+	strokeWidth  = 0.16 // mm, just above the usual 0.15 mm silkscreen minimum line width
 )
 
 // textWidth is the width in mm of a label drawn at textHeight.

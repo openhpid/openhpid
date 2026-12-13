@@ -3,7 +3,7 @@ package main
 import (
 	"math"
 
-	"rsc.io/qr"
+	"rsc.io/qr/coding"
 )
 
 // The mark around a code of n modules, in modules from the code's top-left corner, y down (IEC 61406-2 clause 8.1,
@@ -34,7 +34,7 @@ func frame(n int) (outer, inner []pt) {
 //
 // Positive form: ink everywhere within the light border, with the frame and the dark modules left as gaps, so on
 // dark mask they read dark on a light field. Plain form: the frame and the dark modules in ink.
-func mark(g *gerber, code *qr.Code, ox, oy, s float64, positive bool) {
+func mark(g *gerber, code *coding.Code, ox, oy, s float64, positive bool) {
 	board := func(p []pt) []pt {
 		q := make([]pt, len(p))
 		for i, v := range p {
