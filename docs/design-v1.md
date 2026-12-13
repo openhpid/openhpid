@@ -171,10 +171,11 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
 - **Link rot.** The URL's host is the weak point. The text block, which names the repo, is the fallback
   that does not depend on it.
 
-## Alignment with IEC 61406 (from public previews)
+## Alignment with IEC 61406
 
-Read from free previews of IEC 61406-1:2022 and IEC 61406-2:2024. Part 1's preview stops before its
-requirement text; Part 2's longer sample includes clauses 1 to 5, quoted below.
+Read from free previews of IEC 61406-1:2022 and IEC 61406-2:2024, then from a translation of Part 2's
+final draft for clause 8. Part 1's preview stops before its requirement text; Part 2's longer sample
+includes clauses 1 to 5, quoted below.
 
 - **Part 1** is for individual items: "physical objects that are provided by the manufacturer as an
   individual unit, and that have already been given a unique identity". Its requirements are named:
@@ -203,12 +204,54 @@ requirement text; Part 2's longer sample includes clauses 1 to 5, quoted below.
     the ISO/IEC 15418 and ANSI MH10.8.2 definitions.
   - **Example, clause 4:** `https://www.bestmanufacturer.com/asdf?.1P=A1B2C3&.S=123X45`, where the domain
     identifies the manufacturer.
-  - **Not read:** the sample ends at 5.6.2. Clause 4 promises instructions on encoding the level of
-    uniqueness and on the frame, which are in the unread clauses, so the design follows clauses 1 to 5
-    and claims no more.
+  - **Clause 8.1**, read later in a translation of the final draft (FDIS): when a link's uniqueness is at
+    type, model, lot or batch level rather than item level, one corner of the frame is bevelled (Figure
+    1). Its rationale is that the bevel tells a type-level link from the item-level frame at a glance
+    while still reading as an identification-link frame. **Clause 8.2:** the frame marks physical objects
+    only. **Annex B:** serialized items use the full-corner frame of IEC 60417-6452, and non-serialized
+    items the bevelled frame of clause 8.
 
 **Consequence for v1:** a design-level mark is a Part 2 type/lot-level link, not a Part 1 item link, and
-would use the bevelled frame. A unit-level link (the reserved layer) is the Part 1 case.
+uses the bevelled frame. A unit-level link (the reserved layer) is the Part 1 case, with the full corner.
+
+### The QR mark
+
+Two sources give the marking rules. IEC 61406-2 clause 8.1 gives the frame. DIN SPEC 91406:2019-12, the
+German specification IEC 61406-1 grew from, gives the code itself in clause 5.3 (Requirements 4 to 16).
+Both were read in full; neither is reproduced here.
+
+- **Content (DIN Req. 4 and 6):** the code holds the URL and nothing else. The URL should be at most 100
+  characters and must not exceed 255. The example URL, with the full commit, is exactly 100.
+- **Symbology (Req. 7):** QR code (ISO/IEC 18004) or Data Matrix (ISO/IEC 16022). v1 uses QR.
+- **Module size (Req. 8):** at least 0.35 mm. Smaller only when the object needs it and the code can still
+  be made in good quality.
+- **Quiet zone (Req. 9):** at least 4 modules.
+- **Error correction (Req. 10):** Q preferred, M at the minimum.
+- **Print quality (Req. 11):** at least grade C under ISO/IEC 15415 when printed.
+- **Frame (IEC 61406-2 Figure 1; DIN Req. 13 for the item-level form):**
+  - a line 1 module wide (Z), the diagonal included, measured across the line;
+  - at least 4 modules (X) between the code and the frame, so the frame sits at the edge of the quiet
+    zone;
+  - the lower-right corner cut by a diagonal, open at the corner. Each side of the frame stops 6 modules
+    (Y) from the corner, measured on the outer edges.
+  - The item-level frame fills that corner with a solid triangle instead. An OpenHPID mark never uses
+    it: that frame claims each board carries a unique identifier.
+- **Polarity (Req. 15 and 16):** dark modules on a light field. On a dark background, a light border 1
+  module wide goes outside the frame. A light-on-dark code must be tested for readability once marked.
+  - White silkscreen on dark solder mask is that light-on-dark case if the modules are printed in ink. The
+    positive form is a filled silkscreen field with the dark modules left as gaps in the ink, which puts
+    the light border in the same layer.
+
+**Printed size**, outer edge of the light border (the code, 4 + 1 + 1 modules a side):
+
+| URL | Error correction | QR version | Modules a side | At 0.35 mm | At 0.25 mm |
+| --- | --- | --- | --- | --- | --- |
+| 7-character commit | M | 5 | 49 | 17.2 mm | 12.3 mm |
+| 7-character commit | Q | 6 | 53 | 18.6 mm | 13.3 mm |
+| Full commit | M | 6 | 53 | 18.6 mm | 13.3 mm |
+| Full commit | Q | 8 | 61 | 21.4 mm | 15.3 mm |
+
+Which module size and polarity a fab's silkscreen can hold is measured on a test coupon (Still open).
 
 **The identifiers** are defined by ANSI MH10.8.2-2021 (updated 2025-09-09). MHI's standards page
 (`og.mhi.org/standards/di`) links a download from its store.
@@ -240,7 +283,7 @@ project-specific terms 2026-12-13.
 2. **Naming:** the forge path, with no registry. Refined by 9.
 3. **QR code:** v1 stamps the text block only. The QR code follows once the resolver serves pages, so no
    board carries a link that leads nowhere.
-   - It is an IEC 61406-2 type-level link with the bevelled frame.
+   - It is an IEC 61406-2 type-level link with the bevelled frame ("The QR mark").
    - It is the same on every board, so it can be silkscreen; its size is to be measured.
    - It carries the full SHA (decision 12), in the URL of decision 13.
 4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration, including the snippets
@@ -292,8 +335,12 @@ project-specific terms 2026-12-13.
   repo has several boards. The URL uses `!`.
 - **Letter case in `.1P`:** forge paths can mix case. GitHub ignores case but other forges may not, and
   Part 1's case rule (ILS-8) is not in the preview.
-- **The QR code itself:** its module size on the marking (usually silkscreen), its error-correction level, and the bevelled
-  frame Part 2 asks for, from a test print.
+- **The QR mark on a board:** the module size, error-correction level and polarity a fab's silkscreen
+  holds, measured on a test coupon against the rules in "The QR mark". Below 0.35 mm departs from DIN
+  SPEC 91406 Req. 8, which allows it only when the board has no room.
+- **The published Part 2 text:** clause 8 was read from a translation of the final draft, whose Figure 1
+  matches DIN SPEC 91406 Figure 6 apart from the corner. Confirm against IEC 61406-2:2024 when a copy
+  is at hand.
 - **A data identifier for the commit:** whether to apply to the MH10 Data Identifier Maintenance
   Committee for a new identifier for a source revision (a VCS commit), so the commit need not share `2P`
   with the revision.
