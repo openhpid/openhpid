@@ -27,16 +27,16 @@
 <main class="col">
   <p class="eyebrow">Open Hardware Provenance Identifier</p>
   <h1>A mark on the board that leads back to its exact design.</h1>
-  <p class="lede">OpenHPID is an open standard for open hardware: a board carries its repository and commit, and a link that opens them.</p>
+  <p class="lede">OpenHPID is an open standard for open hardware: a board carries its repository and commit, so anyone holding it can find the exact design it was made from.</p>
 
   <h2>The problem</h2>
   <p>An open-hardware design changes after boards are made. A board on a bench, in a drawer or in a kit says which project it came from, at best. It rarely says which revision, and almost never which commit. To repair it, reproduce it or check it against its schematic you have to guess which files it was built from.</p>
   <p>The source is published, so the information exists. What is missing is a link from the physical board to that one point in the design's history.</p>
 
   <h2>The idea</h2>
-  <p>When the build exports the fabrication files, it stamps them with the design's identity: the forge path of the repository, the revision and the commit. The stamp is printed on the board as a short line of text. A QR code that holds the same identity as a link comes next: it is specified, and will be tested on fabricated boards before boards carry it.</p>
+  <p>When the build exports the fabrication files, it stamps them with the design's identity: the forge path of the repository, the revision and the commit. The stamp is printed on the board as a short line of text. A QR code that holds the same identity as a link is specified; its module size and polarity on silkscreen are still to be measured.</p>
   <p>A git commit is the same in every copy of a repository, so the full commit finds the design on its forge, in any mirror, or in an archive such as Software Heritage. The printed text names the repository itself, so it still leads to the design if the resolver is ever gone.</p>
-  <p>OpenHPID is not tied to one EDA tool or one forge, and there is no registry and no sign-up. The resolver opens commits on GitHub, GitLab and Codeberg directly, and shows any other forge as a page to follow.</p>
+  <p>OpenHPID is not tied to one EDA tool or one forge, and there is no registry and no sign-up. A scanned link to a repository on GitHub, GitLab or Codeberg opens the commit; other forges, and lines typed in by hand, get a page with the fields and links.</p>
 
   <h2>How it works</h2>
   <ol class="steps">
@@ -46,7 +46,7 @@
     <li><strong>Link.</strong> The QR mark holds the same identity as a URL, with the full 40-character commit, in two IEC 61406-2 parameters:
       <pre class="url"><code>https://id.openhpid.org/?<span class="k">.1P</span>=github.com/example/board&amp;<span class="k">.2P</span>=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d</code></pre>
       <code>.1P</code> is the repository. <code>.2P</code> is the revision, then <code>!</code> and the commit.</li>
-    <li><strong>Resolve.</strong> The resolver at <a href="https://id.openhpid.org/">id.openhpid.org</a> is a static page. It reads the two parameters and opens the commit on its forge. On a forge it does not know, it shows the parsed fields and links instead of redirecting. You can also type the printed line into it.</li>
+    <li><strong>Resolve.</strong> The resolver at <a href="https://id.openhpid.org/">id.openhpid.org</a> is a static page. It reads the two parameters and opens the commit on its forge. A link with no commit, or to a forge it does not know, gets a page with the parsed fields and links instead of a redirect. You can also type the printed line into it.</li>
   </ol>
 
   <h2>The mark</h2>

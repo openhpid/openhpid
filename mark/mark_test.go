@@ -15,6 +15,9 @@ import (
 // 4 modules out (X), outer edges 1 further (Z), inner edges stopping 6 short of their meeting point (Y), and the
 // outer diagonal 1 module from the inner one, measured across the line.
 func TestFrame(t *testing.T) {
+	if Margin != 6 || LightBorder != 1 {
+		t.Errorf("Margin %d, LightBorder %d: want 6 and 1 (quiet zone 4, frame 1, light border 1)", Margin, LightBorder)
+	}
 	outer, inner := Frame(49)
 	wantInner := []Point{{-4, -4}, {53, -4}, {53, 47}, {47, 53}, {-4, 53}}
 	for i, p := range wantInner {
@@ -152,60 +155,60 @@ func TestSVG(t *testing.T) {
 	if want := fmt.Sprintf(`<rect x="%d" y="%d" width="%d" height="%d" fill="#fff"/>`, -Margin, -Margin, n+2*Margin, n+2*Margin); !strings.Contains(svg, want) {
 		t.Errorf("no white field %s", want)
 	}
-	// Read the frame path as a renderer would, with the fill rule the SVG declares, and sample it.
-	frameTag := svg[strings.Index(svg, `<path fill="#111"`):]
-	frameTag = frameTag[:strings.Index(frameTag, "/>")]
-	evenOdd := strings.Contains(frameTag, `fill-rule="evenodd"`)
-	d := frameTag[strings.Index(frameTag, `d="`)+3:]
-	d = d[:strings.Index(d, `"`)]
-	var polys [][]Point
-	for _, sub := range strings.Split(strings.TrimSuffix(d, "Z"), "Z") {
-		var poly []Point
-		for _, cmd := range strings.FieldsFunc(sub, func(r rune) bool { return r == 'M' || r == 'L' }) {
-			var p Point
-			if _, err := fmt.Sscanf(cmd, "%f %f", &p.X, &p.Y); err != nil {
-				t.Fatalf("bad path command %q: %v", cmd, err)
-			}
-			poly = append(poly, p)
-		}
-		polys = append(polys, poly)
-	}
-	inFrame := func(p Point) bool {
-		winding, crossings := 0, 0
-		for _, poly := range polys {
-			for i, j := 0, len(poly)-1; i < len(poly); j, i = i, i+1 {
-				a, b := poly[j], poly[i]
-				if (a.Y > p.Y) != (b.Y > p.Y) && p.X < (b.X-a.X)*(p.Y-a.Y)/(b.Y-a.Y)+a.X {
-					crossings++
-					if b.Y > a.Y {
-						winding++
-					} else {
-						winding--
-					}
-				}
-			}
-		}
-		if evenOdd {
-			return crossings%2 == 1
-		}
-		return winding != 0
-	}
+	// Paint the SVG's shapes in document order, each with its own fill and fill rule, and sample the result: every
+	// module, each side of the frame and of the quiet zone and light border, the bevel band and the open corner.
+	colour := paint(t, svg)
 	h := float64(n) / 2
 	c := (2*float64(n) + 2 + math.Sqrt2/2) / 2 // a point on the bevel band's centre line
-	for _, k := range []struct {
+	const dark, light = "#111", "#fff"
+	checks := []struct {
 		what string
 		p    Point
-		dark bool
+		want string
 	}{
-		{"code area", Point{h, h}, false},
-		{"quiet zone", Point{h, -2}, false},
-		{"frame line", Point{h, -4.5}, true},
-		{"light border", Point{h, -5.5}, false},
-		{"bevel band", Point{c, c}, true},
-		{"open corner", Point{float64(n) + 4.6, float64(n) + 4.6}, false},
+		{"bevel band", Point{c, c}, dark},
+		{"open corner", Point{float64(n) + 4.6, float64(n) + 4.6}, light},
+	}
+	for _, side := range []struct {
+		name string
+		at   func(d float64) Point // d modules out from the code's edge
+	}{
+		{"top", func(d float64) Point { return Point{h, -d} }},
+		{"bottom", func(d float64) Point { return Point{h, float64(n) + d} }},
+		{"left", func(d float64) Point { return Point{-d, h} }},
+		{"right", func(d float64) Point { return Point{float64(n) + d, h} }},
 	} {
-		if got := inFrame(k.p); got != k.dark {
-			t.Errorf("%s at %v: frame %v, want %v", k.what, k.p, got, k.dark)
+		checks = append(checks,
+			struct {
+				what string
+				p    Point
+				want string
+			}{side.name + " quiet zone", side.at(2), light},
+			struct {
+				what string
+				p    Point
+				want string
+			}{side.name + " frame", side.at(4.5), dark},
+			struct {
+				what string
+				p    Point
+				want string
+			}{side.name + " light border", side.at(5.5), light})
+	}
+	for _, k := range checks {
+		if got := colour(k.p); got != k.want {
+			t.Errorf("%s at %v: %s, want %s", k.what, k.p, got, k.want)
+		}
+	}
+	for y := range n {
+		for x := range n {
+			want := light
+			if code.Black(x, y) {
+				want = dark
+			}
+			if got := colour(Point{float64(x) + 0.5, float64(y) + 0.5}); got != want {
+				t.Fatalf("module %d,%d: %s, want %s", x, y, got, want)
+			}
 		}
 	}
 	// Replay the module runs "M<x> <y>h<w>v1h-<w>Z" and compare them with the bitmap.
@@ -233,5 +236,107 @@ func TestSVG(t *testing.T) {
 				t.Fatalf("module %d,%d: drawn %v, dark %v", x, y, got[y][x], code.Black(x, y))
 			}
 		}
+	}
+}
+
+// paint parses the shapes mark.SVG writes (rect, and path with M, L, h, v and Z) and returns the fill at a point:
+// the last shape in document order that covers it, by that shape's fill rule ("" where nothing does).
+func paint(t *testing.T, svg string) func(Point) string {
+	t.Helper()
+	type shape struct {
+		fill    string
+		evenOdd bool
+		polys   [][]Point
+	}
+	attr := func(tag, name string) string {
+		i := strings.Index(tag, " "+name+`="`)
+		if i < 0 {
+			return ""
+		}
+		v := tag[i+len(name)+3:]
+		return v[:strings.Index(v, `"`)]
+	}
+	num := func(v string) float64 {
+		var f float64
+		if _, err := fmt.Sscanf(v, "%g", &f); err != nil {
+			t.Fatalf("bad number %q: %v", v, err)
+		}
+		return f
+	}
+	var shapes []shape
+	for rest := svg; ; {
+		i := strings.IndexAny(rest, "<")
+		if i < 0 {
+			break
+		}
+		rest = rest[i:]
+		end := strings.Index(rest, ">")
+		tag := rest[:end]
+		rest = rest[end:]
+		switch {
+		case strings.HasPrefix(tag, "<rect"):
+			x, y, w, hh := num(attr(tag, "x")), num(attr(tag, "y")), num(attr(tag, "width")), num(attr(tag, "height"))
+			shapes = append(shapes, shape{fill: attr(tag, "fill"), polys: [][]Point{{{x, y}, {x + w, y}, {x + w, y + hh}, {x, y + hh}}}})
+		case strings.HasPrefix(tag, "<path"):
+			sh := shape{fill: attr(tag, "fill"), evenOdd: attr(tag, "fill-rule") == "evenodd"}
+			var poly []Point
+			var cur Point
+			d := attr(tag, "d")
+			for len(d) > 0 {
+				op := d[0]
+				d = d[1:]
+				j := strings.IndexAny(d, "MLhvZ")
+				if j < 0 {
+					j = len(d)
+				}
+				args := strings.Fields(d[:j])
+				d = d[j:]
+				switch op {
+				case 'M':
+					poly = nil
+					cur = Point{num(args[0]), num(args[1])}
+					poly = append(poly, cur)
+				case 'L':
+					cur = Point{num(args[0]), num(args[1])}
+					poly = append(poly, cur)
+				case 'h':
+					cur.X += num(args[0])
+					poly = append(poly, cur)
+				case 'v':
+					cur.Y += num(args[0])
+					poly = append(poly, cur)
+				case 'Z':
+					sh.polys = append(sh.polys, poly)
+					if len(poly) > 0 {
+						cur = poly[0]
+					}
+					poly = nil
+				}
+			}
+			shapes = append(shapes, sh)
+		}
+	}
+	return func(p Point) string {
+		got := ""
+		for _, sh := range shapes {
+			winding, crossings := 0, 0
+			for _, poly := range sh.polys {
+				for i, j := 0, len(poly)-1; i < len(poly); j, i = i, i+1 {
+					a, b := poly[j], poly[i]
+					if (a.Y > p.Y) != (b.Y > p.Y) && p.X < (b.X-a.X)*(p.Y-a.Y)/(b.Y-a.Y)+a.X {
+						crossings++
+						if b.Y > a.Y {
+							winding++
+						} else {
+							winding--
+						}
+					}
+				}
+			}
+			if (sh.evenOdd && crossings%2 == 1) || (!sh.evenOdd && winding != 0) {
+				got = sh.fill
+			}
+		}
+		return got
 	}
 }
