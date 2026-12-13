@@ -4,44 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<!-- resolver/build.sh copies theme/theme.css and the icon here from the same commit. The page never loads anything
+     from another origin: a printed link must not depend on any other host being up. -->
+<link rel="stylesheet" href="/theme.css">
 <title>OpenHPID resolver</title>
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#10131a,#e8e9ec);--soft:light-dark(#5a5f6b,#a3a8b3);--line:light-dark(#d8d8d4,#2a2f38);--accent:light-dark(#0b4f8a,#6fb0ff);--bad:light-dark(#c1121f,#ff6b73)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 16px}
-h1{font-size:28px;line-height:1.15;margin:0 0 8px}
-p{margin:0 0 16px}
-.soft{color:var(--soft)}
-.bad{color:var(--bad)}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:20px 0}
-dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
-ul{padding-left:20px}li{margin:6px 0}
-a{color:var(--accent)}
-form{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
-input{flex:1 1 320px;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;min-height:44px}
-button{font:inherit;padding:10px 18px;border:0;border-radius:6px;background:var(--accent);color:var(--bg);min-height:44px;cursor:pointer}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-footer{margin-top:40px;font-size:14px}
-.full{flex-basis:100%}
-</style>
 </head>
 <body>
-<main>
+<header class="site-header"><div>
+  <a class="brand" href="https://openhpid.org/" aria-label="OpenHPID home">
+    <svg viewBox="5 5 22 22" aria-hidden="true"><path class="m-byte" d="M13 5h6v2h-6zM5 9h6v2h-6zM13 9h6v2h-6zM21 9h6v2h-6zM5 13h6v2h-6zM21 13h6v2h-6zM5 17h6v2h-6zM13 17h6v2h-6zM21 17h6v2h-6zM21 21h6v2h-6zM5 25h6v2h-6zM13 25h6v2h-6zM21 25h3v2h-3z"/><path class="m-acc" d="M5 5h6v2h-6zM21 5h6v2h-6zM13 13h6v2h-6zM5 21h6v2h-6zM13 21h6v2h-6z"/></svg>
+    <span>Open<b>HPID</b></span>
+  </a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="https://openhpid.org/">About</a></li>
+    <li><a href="https://docs.openhpid.org/spec/">Spec</a></li>
+  </ul></nav>
+</div></header>
+<main class="col">
 <h1 id="title">OpenHPID resolver</h1>
 <p id="status" class="soft">Finds the design a board was made from: its repository and commit.</p>
-<dl id="fields" hidden></dl>
+<dl id="fields" class="fields" hidden></dl>
 <ul id="links" hidden></ul>
 <form id="lookup">
-<label for="text" class="soft full">Type the line printed on the board</label>
+<label for="text">Type the line printed on the board</label>
 <input id="text" name="text" autocomplete="off" spellcheck="false" placeholder="github.com/owner/repo B 1a2b3c4">
 <button type="submit">Look up</button>
 </form>
-<footer class="soft">A link carries <code>.1P</code> (the repository, and <code>!board</code> for a repository with several boards) and <code>.2P</code> (the revision, then <code>!</code> and the commit), as IEC 61406-2 parameters.</footer>
 </main>
-<noscript><p class="bad">This page needs JavaScript to read a link. In the link, <code>.1P</code> names the repository and <code>.2P</code> the revision, then <code>!</code> and the commit.</p></noscript>
+<noscript><div class="col"><p class="callout bad">This page needs JavaScript to read a link. In the link, <code>.1P</code> names the repository and <code>.2P</code> the revision, then <code>!</code> and the commit.</p></div></noscript>
+<footer class="site-footer"><div>
+<p>A link carries <code>.1P</code> (the repository, and <code>!board</code> for a repository with several boards) and <code>.2P</code> (the revision, then <code>!</code> and the commit), as IEC 61406-2 parameters.</p>
+</div></footer>
 <script src="./wasm_exec.js"></script>
 <script type="module" src="./app.mjs"></script>
 </body>

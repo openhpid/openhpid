@@ -29,23 +29,25 @@ The rules live in one place: the Go package `link` at the repo root.
 
 Files here:
 
-- `index.html`: the page.
+- `index.html`: the page, styled by the shared `theme/theme.css`.
 - `app.mjs`: loads the WebAssembly module and renders. If the module cannot load, it shows the link's raw values as unchecked text and opens nothing.
-
-`wasm_exec.js` comes from the Go toolchain at build time.
+- `404.html`: the page for any other path.
+- `_headers`: the response headers on Cloudflare Pages: the page's CSP (with `frame-ancestors`, which a `<meta>` CSP cannot carry), HSTS, `nosniff`, `no-referrer` and a Permissions-Policy.
+- `build.sh`: assembles the site in `_site/`. It builds the module, adds `wasm_exec.js` from the same Go toolchain, and copies the theme and icon from the same commit. By default it first runs gofmt, `go vet` and the Go tests, then runs the conformance vectors against the built module, and exits non-zero if any fail. `--no-test` builds only.
 
 ## Build and test
 
 ```sh
 just check   # gofmt, go vet (native and WebAssembly), golangci-lint
 just test    # Go tests, then the WebAssembly build against the conformance vectors
-just wasm    # assemble the page in _site/, as the Pages workflow does
+just wasm    # assemble the site in _site/ without the checks (sh resolver/build.sh --no-test)
 ```
 
 ## Hosting
 
-`.github/workflows/pages.yml` runs the tests on pull requests and pushes to `main` that touch the Go code, the vectors, the page, the justfile or the workflow. On a push to `main`, or a manual run from it, it builds `resolver.wasm` and publishes it to GitHub Pages with `wasm_exec.js`, `index.html` and `app.mjs`.
+`id.openhpid.org` is moving from GitHub Pages to Cloudflare Pages. Both build with `resolver/build.sh`, so they serve the same files.
 
-- **Custom domain:** `id.openhpid.org` is set in the repository's Pages settings, with a DNS `CNAME` record pointing `id` at `openhpid.github.io`. A custom workflow ignores any `CNAME` file.
+- **Cloudflare Pages:** the `openhpid-id` project builds `main` with `sh resolver/build.sh`, which checks before it builds, so a failing test deploys nothing. It sends the headers in `_headers`.
+- **GitHub Pages:** `.github/workflows/pages.yml` runs `sh resolver/build.sh` on pull requests and pushes. On `main` it publishes the output of `sh resolver/build.sh --no-test`. It stays configured for `id.openhpid.org` as the fallback until the move is done.
 - **Download size:** the module is about 3 MB, or about 850 KB gzipped, fetched once per visitor before the redirect.
-- **Other hosts:** any static host that serves those four files works.
+- **Other hosts:** any static host that serves `_site/` works. `_headers` is Cloudflare's format; elsewhere the `<meta>` CSP still applies.

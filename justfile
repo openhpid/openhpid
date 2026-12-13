@@ -15,12 +15,9 @@ test: wasm
     go test ./...
     node cmd/resolver-wasm/conformance_test.mjs _site/resolver.wasm
 
-# Build the resolver page into _site/ as the Pages workflow does
+# Build id.openhpid.org into _site/ without the checks, as the Pages deploy job does (just test runs them)
 wasm:
-    mkdir -p _site
-    GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o _site/resolver.wasm ./cmd/resolver-wasm
-    cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" _site/
-    cp resolver/index.html resolver/app.mjs _site/
+    sh resolver/build.sh --no-test
 
 # Write the QR test coupon's Gerber files to out/coupon/
 coupon:

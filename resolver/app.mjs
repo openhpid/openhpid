@@ -39,7 +39,9 @@ function show(r, redirectNow) {
   row(dl, "Board", r.board);
   row(dl, "Revision", r.revision);
   row(dl, "Commit", r.commit ? (r.dirty ? `${r.commit} (built with uncommitted changes)` : r.commit) : "none given");
-  link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", r.links.forge || r.links.repo);
+  if (r.links.forge) link(ul, r.commit ? "The commit on its forge" : "The repository on its forge", r.links.forge);
+  // An unknown forge has no known commit URL: link the repository's address as given, and say so.
+  else link(ul, "The repository at the address given (not checked)", r.links.repo);
   if (r.links.forge) link(ul, "The repository", r.links.repo);
   link(ul, "The commit in Software Heritage's archive", r.links.swh);
   link(ul, "The repository in Software Heritage's archive", r.links.swhSearch);
