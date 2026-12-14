@@ -5,6 +5,17 @@ title: The mark
 The QR mark is a QR code of the link, inside the bevelled frame IEC 61406-2 gives a type-level identification link.
 The spec's section "The QR mark" has the rules; this page is how to draw one.
 
+## When it is drawn
+
+The build draws the mark when it exports the fabrication files, from the commit it is exporting, as it does the
+text stamp. Never place a mark in the board file and commit it: that commit cannot contain its own SHA, so the mark
+names an earlier commit and every board ordered from it scans to the wrong design. Keep the mark's area clear in
+the board file instead.
+
+Only a build of a commit with no uncommitted changes gets a mark. The link has no place for `+dirty` or a
+placeholder such as `PR-12 preview`, so a build with either, and files plotted outside the build, print no mark;
+their text says why.
+
 ## Draw it
 
 `cmd/mark` in the repository writes the mark for a link as SVG, in module units:

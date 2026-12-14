@@ -78,12 +78,21 @@ the requirements on any build that stamps:
     for a pull or merge request: a visible placeholder instead of a commit, such as `PR-<n> preview`. A
     placeholder's last word must not read as a commit: 7 to 40 hex characters, in either case.
 - **Unstamped files.** Files plotted outside the build say so, for example `UNSTAMPED`.
+- **QR mark** (once v1 adds one, decision 3). The build generates it at export from the same commit as
+  the text, and it is never committed to the board file. A board file cannot hold its own commit, so a
+  mark committed with it names an earlier one, and every board ordered from it scans to the wrong design.
+  - Only a build whose commit field holds a commit with no `+dirty` gets a mark. The link carries the full
+    SHA and has no place for `+dirty` or a placeholder, so it would present a changed or unmerged design
+    as that commit.
+  - A build with `+dirty` or a placeholder, and files plotted outside the build, print no mark. Their
+    text says why.
 - **Computed once, early.** The stamp is computed once per build, before the build writes anything to
   the source tree. A tool that writes the value back into a tracked project file must not count that
   write as a change, or every later step marks the build dirty.
 - **Placement.** The whole stamp, at its longest (a placeholder or `+dirty`), sits inside the board
   outline, clear of other marks. Panelization tools can drop text that crosses the outline without a
-  warning, so the build checks that the stamp reached the fabrication files.
+  warning, so the build checks that the stamp reached the fabrication files. The board file keeps the
+  mark's area clear; a build that prints no mark leaves it empty.
 - **Forks.** A fork's build names the fork, so its stamp leads to the commit it was built from.
 - **Short SHA.** The SHA is printed at 7 hex characters. A build that checks out one commit cannot test
   uniqueness, so whatever builds the manifest, with full history, checks for collisions (still open).
@@ -298,6 +307,8 @@ project-specific terms 2026-12-13.
    - It is the same on every board, so it can be silkscreen. Its size follows from the module size a fab
      holds, which is to be measured.
    - It carries the full SHA (decision 12), in the URL of decision 13.
+   - It is generated at export with the text stamp and never committed to the board file; a build with
+     `+dirty` or a placeholder prints none (added 2026-12-13).
 4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration, including the snippets
    quoted here.
 5. **Independent of any one forge, tool or company.** Nothing in the standard depends on a single forge,
