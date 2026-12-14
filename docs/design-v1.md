@@ -382,7 +382,9 @@ project-specific terms 2026-12-13.
   Committee for a new identifier for a source revision (a VCS commit), so the commit need not share `2P`
   with the revision.
 - **The manifest:** its file name and format, and what builds it with full history so it can check
-  short-SHA collisions.
+  short-SHA collisions. It also has to list assembly variants: one bare board from one commit can be
+  assembled several ways (parts not fitted, a different part fitted), each with its own BOM and position
+  files. Silkscreen is the same on each, so the variant is not part of the stamp.
 - **More forges for the resolver:** the commit URL pattern of each forge it should know beyond GitHub,
   GitLab and Codeberg.
 - **Narrow boards:** how to break the text over two lines, or shorten it, on a board too narrow for the
