@@ -14,12 +14,12 @@ mark's area clear in the board file instead.
 
 Only a build whose stamp has a commit with no `+dirty` gets a mark. The link has no field for `+dirty`, and a
 link with no commit reads as a revision, so a build stamped `+dirty` or with a placeholder such as `PR-12 preview`,
-and files plotted outside the build, print no mark. Their text stamp shows why.
+and files plotted outside the build, print no mark. Their printed text shows why.
 
 ## Draw it
 
-`cmd/mark` in the repository writes the mark for a link as SVG, in module units. The build runs it at export; run
-it by hand only to try a link.
+`cmd/mark` in the repository writes the mark for a link as SVG, in module units. A build that prints the mark runs
+it at export; run it by hand only to try a link.
 
 ```
 go run ./cmd/mark -o mark.svg 'https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d'

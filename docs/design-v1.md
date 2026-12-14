@@ -86,7 +86,7 @@ the requirements on any build that stamps:
     `+dirty`, so a changed tree would read as the clean commit; a link with no commit reads as a
     revision, so a placeholder would read as one.
   - A build with `+dirty` or a placeholder, and files plotted outside the build, print no mark. Their
-    text stamp (`+dirty`, the placeholder or `UNSTAMPED`) shows why.
+    printed text (`+dirty`, the placeholder or `UNSTAMPED`) shows why.
 - **Computed once, early.** The stamp is computed once per build, before the build writes anything to
   the source tree. A tool that writes the value back into a tracked project file must not count that
   write as a change, or every later step marks the build dirty.
@@ -309,7 +309,7 @@ project-specific terms 2026-12-13.
      holds, which is to be measured.
    - It carries the full SHA (decision 12), in the URL of decision 13.
    - It is generated at export with the text stamp and never committed to the board file; a build with
-     `+dirty` or a placeholder, and a file plotted outside the build, prints none (added 2026-12-13).
+     `+dirty` or a placeholder prints none, nor does a file plotted outside the build (added 2026-12-13).
 4. **Licence:** CC BY 4.0 for the spec text, MIT for code and configuration, including the snippets
    quoted here.
 5. **Independent of any one forge, tool or company.** Nothing in the standard depends on a single forge,

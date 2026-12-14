@@ -1,7 +1,7 @@
 // Command mark writes the OpenHPID QR mark for a link as SVG (docs/design-v1.md, "The QR mark"): the QR code in the
 // IEC 61406-2 bevelled frame, with its quiet zone and light border, in module units. Scale it to the module size
-// when placing it. A stamping build runs it at export, from the commit it exports; the mark is never committed to
-// the board file (docs/design-v1.md, "Stamping").
+// when placing it. A build that prints the mark runs it at export, from the commit it exports; the mark is never
+// committed to the board file (docs/design-v1.md, "Stamping").
 //
 // Usage:
 //
