@@ -47,10 +47,12 @@ Fields:
   allocates names. Renames are covered under Resolution.
   - **Characters.** Each name in the path uses `[A-Za-z0-9._-]` and is not `.` or `..`. It may start
     with `~` and a letter, digit or `_` (sourcehut's `git.sr.ht/~user/repo`). On GitHub, GitLab and
-    Codeberg no name starts with `-` or `~` and the path does not end in `.git`. A stamping build refuses
+    Codeberg no name starts with `-` or `~` or ends in `.git` (in any case), and on GitLab none ends in
+    `.atom`: the forges reserve those. A stamping build refuses
     any other path before printing. `+` (Launchpad's `~user/+git/repo`) is refused: in a query a `+`
     reads as a space.
-  - **Host.** A domain name, lowercase, with an optional port from 1 to 65535. Its last label is not a
+  - **Host.** A domain name, lowercase, with an optional port from 1 to 65535 written with no leading
+    zero. Its last label is not a
     number: a browser reads a host such as `0x7f.1` as an IP address, so the page would show one host and
     open another.
   - **Case.** A reader lowercases the host and keeps the path as printed. GitHub and GitLab ignore case
@@ -107,7 +109,9 @@ the requirements on any build that stamps:
   (`la2b3c4`) is read as part of the revision, with no commit: the resolver says no commit was given.
   The words are each project's own, so a reader cannot tell them apart from a revision (decision 16).
   A reader of a typed text block also drops a leading `https://` or `http://` and a trailing `/` or
-  `.git` from the repo path, and reads the commit in either case.
+  `.git` (in any case) from the repo path, and reads the commit in either case. It refuses a revision
+  word holding `!` or `+`, which the mapping to `-` would lose: a board printed after a space (`!b`), a
+  commit written the link's way (`B!1a2b3c4`), or `+dirty` away from the commit.
 - **QR mark** (once v1 adds one, decision 3). The build generates it at export from the same commit as
   the text, and it is never committed to the board file. A board file cannot hold its own commit, so a
   mark committed with it names an earlier one, and every board ordered from it scans to a commit other
@@ -162,7 +166,7 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
       reported to allow the same set (community testing; no GitHub page states it).
     - A self-hosted forge may allow more, so a stamping build must refuse a repo path containing `!`.
     - A reader splits each value at its last `!`. A `.2P` with no `!` holds a revision and no commit.
-  - **Safe characters.** The revision is written in the URL with each character outside
+  - **Safe characters.** The revision is written in the URL with each Unicode code point outside
     `[A-Za-z0-9._-]` replaced by `-`, so a revision `rev 3` becomes `rev-3`. The board is a folder, so it
     is not mapped: a mapped name would open another folder or none. A reader refuses a board that is not
     one (an empty, `.` or `..` name, or a `/` at either end), and a stamping build refuses a board folder
@@ -427,7 +431,8 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
 16. **Reading before v1.0.0** (#46): the text block prints the board with `!`, as in `.1P`; a word after a
     space is never a board. The host is lowercased and the path keeps its case. A path name may start
     with `~` and a letter, digit or `_`. A host is a domain name whose last label is not a number, with a
-    port from 1 to 65535; a known forge's path does not end in `.git`. A placeholder, `UNSTAMPED` or a
+    port from 1 to 65535 and no leading zero; on a known forge no name ends in `.git`, nor on GitLab in
+    `.atom`. A typed revision word holding `!` or `+` is refused. A placeholder, `UNSTAMPED` or a
     mistyped commit reads as part of the revision, with no commit; reversed split runs are refused. A
     reader may add warnings without changing meaning, and may accept typed text it refused before.
 

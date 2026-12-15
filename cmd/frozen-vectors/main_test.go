@@ -68,6 +68,18 @@ func TestCompare(t *testing.T) {
 	}
 }
 
+// TestAcceptedTextStaysFixed checks that only a refused typed text is free: an accepted one keeps its fields and
+// stays accepted.
+func TestAcceptedTextStaysFixed(t *testing.T) {
+	x := vec("text", "github.com/o/r B 1a2b3c4", true, "B")
+	if got := compare([]vector{x}, []vector{with(x, "revision", "C")}); len(got) == 0 {
+		t.Error("accepted text changed a field: no problem reported")
+	}
+	if got := compare([]vector{x}, []vector{with(with(x, "ok", false), "revision", nil)}); len(got) == 0 {
+		t.Error("accepted text became refused: no problem reported")
+	}
+}
+
 // TestRefusedLinkStaysRefused checks that a refused link with a .1P cannot become accepted, unlike a typed text.
 func TestRefusedLinkStaysRefused(t *testing.T) {
 	q := vec("query", "?.1P=example.org/o/r~x", false, "")

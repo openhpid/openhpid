@@ -97,7 +97,7 @@ var forges = map[string]forge{
 var (
 	commitRE = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
 	hostRE   = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
-	// A name may start with "~" and a letter, digit or "_", for sourcehut- and Launchpad-style owners (~user).
+	// A name may start with "~" and a letter, digit or "_", for sourcehut-style owners (~user).
 	segmentRE = regexp.MustCompile(`^(~[A-Za-z0-9_][A-Za-z0-9._-]*|[A-Za-z0-9._-]+)$`)
 	// A host label a WHATWG URL parser reads as a number, which makes the host an IPv4 address.
 	numberRE = regexp.MustCompile(`^([0-9]+|0x[0-9a-f]*)$`)
@@ -116,13 +116,26 @@ func splitLast(v string) (string, string) {
 
 func fail(msg string) Result { return Result{Error: msg} }
 
+// reserved reports a name a known forge reserves, so a link with it leads to no repository page: a name ending in
+// ".git" on any of them, in any case, and on GitLab one ending in ".atom", its feed route.
+func reserved(host string, parts []string) bool {
+	for _, p := range parts {
+		p = strings.ToLower(p)
+		if strings.HasSuffix(p, ".git") || (host == "gitlab.com" && strings.HasSuffix(p, ".atom")) {
+			return true
+		}
+	}
+	return false
+}
+
 // hostOK refuses a host a browser would not read as the same domain name: one whose last label is a number (a
 // browser reads "0x7f.1" as 127.0.0.1, so the page would show one host and link another), and a port outside
 // 1 to 65535, which makes no valid URL. hostRE has already checked the characters.
 func hostOK(h string) bool {
 	name, port, hasPort := strings.Cut(h, ":")
 	if hasPort {
-		if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
+		// No leading zero: a browser opens ":080" as ":80", so the page would show one host and open another.
+		if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 || port[0] == '0' {
 			return false
 		}
 	}
@@ -189,16 +202,15 @@ func ParseFields(p1, p2 string) Result {
 		return fail(`"` + shown + `" is not a forge host name.`)
 	}
 	if len(parts) < 2 {
-		return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only to start a name.")
+		return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'.")
 	}
 	for _, s := range parts {
 		if !segmentRE.MatchString(s) || s == "." || s == ".." {
-			return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only to start a name.")
+			return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'.")
 		}
 	}
 	path := strings.Join(parts, "/")
-	// A stamping build never writes ".git" on a known forge, and its commit and folder pages do not take it.
-	if f, known := forges[host]; known && (!f.shape(parts) || strings.HasSuffix(strings.ToLower(parts[len(parts)-1]), ".git")) {
+	if f, known := forges[host]; known && (!f.shape(parts) || reserved(host, parts)) {
 		return fail(`"` + host + "/" + path + `" is not a repository path on ` + host + ".")
 	}
 	if board != "" && !folderOK(board) {
@@ -236,7 +248,11 @@ func ParseTextBlock(text string) Result {
 	if i < 0 {
 		i = len(path)
 	}
-	path = strings.TrimSuffix(strings.TrimRight(path[:i], "/"), ".git") + path[i:]
+	repo := strings.TrimRight(path[:i], "/")
+	if strings.HasSuffix(strings.ToLower(repo), ".git") {
+		repo = repo[:len(repo)-len(".git")]
+	}
+	path = repo + path[i:]
 	last := jsLower(words[len(words)-1])
 	dirty := strings.HasSuffix(last, "+dirty")
 	sha := strings.TrimSuffix(last, "+dirty")
@@ -254,7 +270,18 @@ func ParseTextBlock(text string) Result {
 		p2 = rev + "!" + sha
 	}
 	r := ParseFields(path, p2)
-	if r.OK && hasCommit && dirty {
+	if !r.OK {
+		return r
+	}
+	// A "!" or "+" in a revision word would be lost to the "-" mapping: a board printed after a space ("!b"), a
+	// commit written the link's way ("B!1a2b3c4"), or "+dirty" away from the commit. Refused, a later reader can
+	// still give them a reading; accepted, they would stay lossy (decision 16).
+	for _, w := range revWords {
+		if strings.ContainsAny(w, "!+") {
+			return fail("A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit.")
+		}
+	}
+	if hasCommit && dirty {
 		r.Dirty = true
 	}
 	return r
