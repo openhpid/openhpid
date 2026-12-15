@@ -167,6 +167,19 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     links instead.
   - Because it reads only the parameters, a printed link keeps working if the hosting behind
     `id.openhpid.org` changes.
+- **Stability (decision 15).** The link carries no version, so its meaning is fixed from the release
+  tagged `v1.0.0` on. Until then, the format can still change, as decision 13 and the board's folder
+  did.
+  - A `.1P`/`.2P` link with an empty path, or a typed text block, that a v1.0.0 reader accepts gives the
+    same host, repo path, board, revision, commit and dirty mark in every later reader. One it refuses
+    stays refused.
+  - Where a link leads may follow a forge: if a forge changes its commit or folder URLs, the redirect
+    changes with it. Error wording may change too.
+  - A later format is told apart by a new data identifier or parameter, never by reading `.1P` or `.2P`
+    differently. A SHA-256 commit (still open) is such a case.
+  - The conformance vectors (`testdata/conformance/links.json`) are append-only from that release: no
+    vector is removed or reordered, and none changes its kind, input, result or parsed fields. New
+    vectors go at the end. CI checks this against the latest `v*` tag (`scripts/check-frozen-vectors.sh`).
 - **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6
   (41 by 41 modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character
   commit, which the QR code does not use (decision 12), would give 67 characters: version 5 at M and
@@ -319,8 +332,8 @@ Which module size and polarity a fab's silkscreen can hold is measured on a test
 
 ## Decisions
 
-Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13) and 2026-12-14 (14). Restated
-without project-specific terms 2026-12-13.
+Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 (14) and 2026-12-15
+(15). Restated without project-specific terms 2026-12-13.
 
 1. **Host:** `openhpid.org`, with printed links on a subdomain such as `id.openhpid.org`.
 2. **Naming:** the forge path, with no registry. Refined by 9.
@@ -377,6 +390,10 @@ without project-specific terms 2026-12-13.
 14. **Narrow boards:** the text is one line where the board allows it, and otherwise two runs split only
     between the forge path (with the board, if any) and the revision ("Stamping"). The host stays printed
     (decision 9), so neither a forge alias nor a resolver is needed to read it.
+15. **Stability:** from the release tagged `v1.0.0`, what a link or typed text block means (accepted or
+    refused, and its parsed fields) is fixed; the redirect may follow a forge's URL changes. A later
+    format uses a new identifier or parameter. Conformance vectors are append-only from then, checked in
+    CI ("Stability").
 
 ## Still open
 
@@ -416,4 +433,5 @@ without project-specific terms 2026-12-13.
 - **More forges for the resolver:** the commit URL pattern of each forge it should know beyond GitHub,
   GitLab and Codeberg.
 - **SHA-256 git:** commits in git's SHA-256 object format are 64 hex characters; the URL, the resolver
-  and the 7-character text block assume SHA-1.
+  and the 7-character text block assume SHA-1. After v1.0.0 such a commit needs a new parameter
+  (decision 15).

@@ -25,7 +25,8 @@ The rules live in one place: the Go package `link` at the repo root.
 - The page's Content-Security-Policy allows its own scripts and WebAssembly compilation (`'wasm-unsafe-eval'`), and nothing else.
 - `testdata/conformance/links.json` holds the cases any implementation must reproduce:
   - the Go tests run them;
-  - `cmd/resolver-wasm/conformance_test.mjs` runs them against the built WebAssembly file.
+  - `cmd/resolver-wasm/conformance_test.mjs` runs them against the built WebAssembly file;
+  - from the `v1.0.0` release they are append-only, and `scripts/check-frozen-vectors.sh` checks every released vector keeps its meaning (`docs/design-v1.md`, "Stability").
 
 Files here:
 
@@ -39,7 +40,7 @@ Files here:
 
 ```sh
 just check   # gofmt, go vet (native and WebAssembly), golangci-lint
-just test    # Go tests, then the WebAssembly build against the conformance vectors
+just test    # Go tests, the WebAssembly build against the conformance vectors, and the released vectors
 just wasm    # assemble the site in _site/ without the checks (sh resolver/build.sh --no-test)
 ```
 

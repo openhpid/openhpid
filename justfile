@@ -10,10 +10,11 @@ check:
     GOOS=js GOARCH=wasm go vet ./cmd/resolver-wasm
     if command -v golangci-lint >/dev/null; then golangci-lint run ./...; fi
 
-# Go tests, then the WebAssembly build against the shared conformance vectors
+# Go tests, the WebAssembly build against the shared conformance vectors, and the released vectors' meaning
 test: wasm
     go test ./...
     node cmd/resolver-wasm/conformance_test.mjs _site/resolver.wasm
+    sh scripts/check-frozen-vectors.sh
 
 # Build id.openhpid.org into _site/ without the checks, as the Pages deploy job does (just test runs them)
 wasm:

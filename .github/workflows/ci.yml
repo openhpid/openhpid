@@ -5,9 +5,9 @@ name: CI
 on:
   push:
     branches: [main]
-    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", ".github/workflows/ci.yml"]
+    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", "scripts/**", ".github/workflows/ci.yml"]
   pull_request:
-    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", ".github/workflows/ci.yml"]
+    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", "scripts/**", ".github/workflows/ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,9 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the release tags, for the frozen-vector check
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       # gofmt, vet, Go tests, then the built module against the conformance vectors: the same script Cloudflare
       # Pages runs before it deploys id.openhpid.org.
       - run: sh resolver/build.sh
+      # Every vector of the latest v* release keeps its meaning (docs/design-v1.md, "Stability").
+      - run: sh scripts/check-frozen-vectors.sh
