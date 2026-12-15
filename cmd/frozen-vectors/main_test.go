@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func vec(kind, input string, ok bool, revision string) vector {
 	want := map[string]any{"ok": ok, "redirect": "https://example.com/" + input, "error": ""}
@@ -32,7 +35,7 @@ func with(v vector, key string, x any) vector {
 }
 
 func TestCompare(t *testing.T) {
-	a, b := vec("query", "a", true, "B"), vec("text", "b", false, "")
+	a, b := vec("query", "?.1P=github.com/o/a", true, "B"), vec("text", "b", false, "")
 	released := []vector{a, b}
 	cases := []struct {
 		name    string
@@ -40,18 +43,18 @@ func TestCompare(t *testing.T) {
 		bad     bool
 	}{
 		{"unchanged", released, false},
-		{"appended", []vector{a, b, vec("query", "c", true, "C")}, false},
+		{"appended", []vector{a, b, vec("query", "?.1P=github.com/o/c", true, "C")}, false},
 		{"redirect, error and links reworded", []vector{with(a, "redirect", "https://x"), with(with(b, "error", "no"), "links", "y")}, false},
 		{"new key with a zero value", []vector{with(a, "serial", ""), b}, false},
 		{"removed", []vector{a}, true},
 		{"reordered", []vector{b, a}, true},
-		{"inserted before", []vector{vec("query", "z", true, "Z"), a, b}, true},
+		{"inserted before", []vector{vec("query", "?.1P=github.com/o/z", true, "Z"), a, b}, true},
 		{"field changed", []vector{with(a, "revision", "C"), b}, true},
 		{"field renamed", []vector{with(with(a, "revision", nil), "rev", "B"), b}, true},
 		{"field dropped", []vector{with(a, "revision", nil), b}, true},
 		{"new key with a value", []vector{with(a, "serial", "x"), b}, true},
 		{"refused became accepted", []vector{a, with(b, "ok", true)}, true},
-		{"input changed", []vector{vec("query", "a2", true, "B"), b}, true},
+		{"input changed", []vector{vec("query", "?.1P=github.com/o/a2", true, "B"), b}, true},
 		{"input2 added", []vector{func() vector { c := with(a, "ok", true); c["input2"] = "x"; return c }(), b}, true},
 	}
 	for _, c := range cases {
@@ -62,8 +65,36 @@ func TestCompare(t *testing.T) {
 	}
 }
 
+// TestCompareNoRepo checks that a query with no .1P, which has no v1 meaning, may change its result but keeps its
+// place, kind and input.
+func TestCompareNoRepo(t *testing.T) {
+	n := vec("query", "?.2P=A", false, "")
+	released := []vector{n}
+	if got := compare(released, []vector{with(with(n, "ok", true), "host", "h")}); len(got) > 0 {
+		t.Errorf("gaining a meaning: %q", got)
+	}
+	if got := compare(released, []vector{vec("query", "?.2P=B", false, "")}); len(got) == 0 {
+		t.Error("input changed: no problem reported")
+	}
+	if got := compare(released, nil); len(got) == 0 {
+		t.Error("removed: no problem reported")
+	}
+	for _, q := range []string{"", "?", "?.2P=A", "?x=.1P"} {
+		if !noRepo(vec("query", q, false, "")) {
+			t.Errorf("%q: read as having a .1P", q)
+		}
+	}
+	for _, q := range []string{"?.1P=a", "?.2P=A&.1P=", "?x=1&.1P"} {
+		if noRepo(vec("query", q, false, "")) {
+			t.Errorf("%q: read as having no .1P", q)
+		}
+	}
+}
+
 // TestRepoVectorsLoad checks that the repo's own file loads and that every vector has the keys the meaning
-// rests on, so a key renamed or dropped there before a release is seen here.
+// rests on, so a key renamed or dropped there before a release is seen here. It also refuses two keys that differ
+// only in case: Go's encoding/json matches keys case-insensitively and JavaScript does not, so the Go tests and
+// this checker would read different values.
 func TestRepoVectorsLoad(t *testing.T) {
 	vs, err := load("../../testdata/conformance/links.json")
 	if err != nil {
@@ -74,6 +105,15 @@ func TestRepoVectorsLoad(t *testing.T) {
 		w, ok := v["want"].(map[string]any)
 		if !ok || v["kind"] == nil || v["input"] == nil || w["ok"] == nil {
 			t.Fatalf("vector %d lacks kind, input or want.ok", i)
+		}
+		for _, m := range []map[string]any{v, w} {
+			seen := map[string]bool{}
+			for k := range m {
+				if seen[strings.ToLower(k)] {
+					t.Errorf("vector %d: two keys differ only in case: %q", i, k)
+				}
+				seen[strings.ToLower(k)] = true
+			}
 		}
 		if w["ok"] == true {
 			for _, k := range accepted {

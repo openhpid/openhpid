@@ -2,7 +2,8 @@
 # Check the conformance vectors against every release tag merged into HEAD: every released vector keeps its meaning
 # (docs/design-v1.md, "Stability"). A release tag is vMAJOR.MINOR.PATCH from v1.0.0 on; pre-release tags (with a
 # "-") and v0 tags are not releases. Before the first release there is nothing to check, and it says so.
-# Needs the full history with tags (CI checks out with fetch-depth 0); without them it fails rather than passing.
+# Needs the full history with tags (CI checks out with fetch-depth 0). It refuses a shallow clone or a tree that is
+# not a git work tree; a full clone made without tags (git clone --no-tags) reads as "no release" and passes.
 set -eu
 cd "$(dirname "$0")/.."
 file=testdata/conformance/links.json
@@ -15,7 +16,8 @@ if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
   echo "check-frozen-vectors: shallow clone, so release tags may be missing; fetch full history first" >&2
   exit 2
 fi
-tags=$(git tag --list --merged HEAD 'v[1-9]*' | grep -E '^v[1-9][0-9]*\.[0-9]+\.[0-9]+$' || true)
+listed=$(git tag --list --merged HEAD 'v[1-9]*')
+tags=$(printf '%s\n' "$listed" | grep -E '^v[1-9][0-9]*\.[0-9]+\.[0-9]+$' || true)
 if [ -z "$tags" ]; then
   echo "check-frozen-vectors: no release tag (v1.0.0 or later) yet, so no vector is frozen"
   exit 0

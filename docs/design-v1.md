@@ -394,10 +394,10 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
 14. **Narrow boards:** the text is one line where the board allows it, and otherwise two runs split only
     between the forge path (with the board, if any) and the revision ("Stamping"). The host stays printed
     (decision 9), so neither a forge alias nor a resolver is needed to read it.
-15. **Stability:** from the release tagged `v1.0.0`, what a link or typed text block means (accepted or
-    refused, and its parsed fields) is fixed; the redirect may follow a forge's URL changes. A later
-    format uses a new identifier or parameter. Conformance vectors are append-only from then, checked in
-    CI ("Stability").
+15. **Stability:** from the release tagged `v1.0.0`, what a link with a `.1P` or a typed text block means
+    (accepted or refused, and its parsed fields) is fixed; the redirect may follow a forge's URL changes.
+    A later format uses a new identifier or parameter. Conformance vectors are append-only from then,
+    checked in CI ("Stability").
 
 ## Still open
 
