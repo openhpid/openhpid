@@ -69,7 +69,15 @@ fabrication files. Most EDA tools can do this with a text variable or field on t
 the requirements on any build that stamps:
 
 - **Text.** `<forge path>[ <board>] <revision> <commit>`, usually on silkscreen, on one line where the
-  board allows it. How to break it on a board too narrow for one line is open.
+  board allows it (decision 14).
+  - A board too narrow for one line splits it into two runs, only between the forge path (with the board,
+    if any) and the revision: `github.com/example/board` and `B 1a2b3c4`. Each run is whole on one line.
+    The runs need not be next to each other or on the same side, and are read path run first.
+  - Measured on a Nano-format board (43.2 × 18 mm, issue #40): the longest strip clear of other silk,
+    mask openings and courtyards is 19.8 mm on the bottom and about 11 mm on top. The 40-character
+    stamp is 27.6 mm at 0.8 mm text. Split, the path run is 18.7 mm at 0.75 mm text; the other run is
+    6.9 mm with a commit, 10.5 mm with `+dirty` and 7.3 mm with the placeholder `PR-123`, at 0.8 mm. A
+    board this narrow needs a short placeholder.
 - **What the commit field holds:**
   - for a build of a commit that exists at build time (a branch, a tag, or a local checkout): the first
     7 hex characters of that commit, with `+dirty` after it when a tracked source file differs from it.
@@ -91,9 +99,10 @@ the requirements on any build that stamps:
   the source tree. A tool that writes the value back into a tracked project file must not count that
   write as a change, or every later step marks the build dirty.
 - **Placement.** The whole stamp, at its longest (a placeholder or `+dirty`), sits inside the board
-  outline, clear of other marks. Panelization tools can drop text that crosses the outline without a
-  warning, so the build checks that the stamp reached the fabrication files. The board file keeps the
-  mark's area clear; a build that prints no mark leaves it empty.
+  outline, clear of other marks; a split stamp, each run. Panelization tools can drop text that crosses
+  the outline without a warning, so the build checks that the stamp, every run of it, reached the
+  fabrication files. The board file keeps the mark's area clear; a build that prints no mark leaves it
+  empty.
 - **Forks.** A fork's build names the fork, so its stamp leads to the commit it was built from.
 - **Short SHA.** The SHA is printed at 7 hex characters. A build that checks out one commit cannot test
   uniqueness, so whatever builds the manifest, with full history, checks for collisions (still open).
@@ -297,8 +306,8 @@ Which module size and polarity a fab's silkscreen can hold is measured on a test
 
 ## Decisions
 
-Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12) and 2026-12-12 (13). Restated without
-project-specific terms 2026-12-13.
+Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13) and 2026-12-14 (14). Restated
+without project-specific terms 2026-12-13.
 
 1. **Host:** `openhpid.org`, with printed links on a subdomain such as `id.openhpid.org`.
 2. **Naming:** the forge path, with no registry. Refined by 9.
@@ -350,6 +359,9 @@ project-specific terms 2026-12-13.
     - This replaces the path form of decision 10, since clause 5.1.1 puts a type-level link's data
       elements in the query string. It leaves the path and non-SIDI parameters to data "not expected to
       be relevant for users other than the manufacturer".
+14. **Narrow boards:** the text is one line where the board allows it, and otherwise two runs split only
+    between the forge path (with the board) and the revision ("Stamping"). The host stays printed
+    (decision 9), so neither a forge alias nor a resolver is needed to read it.
 
 ## Still open
 
@@ -387,7 +399,5 @@ project-specific terms 2026-12-13.
   files. Silkscreen is the same on each, so the variant is not part of the stamp.
 - **More forges for the resolver:** the commit URL pattern of each forge it should know beyond GitHub,
   GitLab and Codeberg.
-- **Narrow boards:** how to break the text over two lines, or shorten it, on a board too narrow for the
-  longest stamp on one line.
 - **SHA-256 git:** commits in git's SHA-256 object format are 64 hex characters; the URL, the resolver
   and the 7-character text block assume SHA-1.
