@@ -42,3 +42,5 @@ cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" _site/
 cp resolver/index.html resolver/404.html resolver/app.mjs resolver/_headers _site/
 cp theme/theme.css _site/theme.css
 cp theme/logo/icon-dash.svg _site/icon.svg
+mkdir -p _site/.well-known
+cp theme/security.txt _site/.well-known/security.txt

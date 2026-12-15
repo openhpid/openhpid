@@ -219,6 +219,12 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     deleted org's after 90 days. On GitLab, a redirect lasts until the old path is claimed.
 - **Link rot.** The URL's host is the weak point. The text block, which names the repo, is the fallback
   that does not depend on it.
+  - **A hostile holder.** If the host lapses or its registrar or DNS account is lost, whoever holds it
+    next serves every printed link, and the resolver redirects without stopping, so every scan goes where
+    they choose. The text block still names the repo and commit, and the address bar shows where a scan
+    landed: a reader who checks it against the text block sees the mismatch.
+  - **Keeping the host.** How `openhpid.org` is registered and who can act on it is in `docs/sites.md`
+    ("The domain"); `SECURITY.md` is the reporting route.
 
 ## Alignment with IEC 61406
 
