@@ -3,6 +3,8 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"github.com/openhpid/openhpid/link"
 )
 
 func vec(kind, input string, ok bool, revision string) vector {
@@ -91,6 +93,28 @@ func TestCompareNoRepo(t *testing.T) {
 	}
 }
 
+// TestNoRepoMatchesParser checks that noRepo reads a query as the parser does, over every query vector: a query
+// has no .1P exactly when the parser says so.
+func TestNoRepoMatchesParser(t *testing.T) {
+	vs, err := load("../../testdata/conformance/links.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{"", "?", "&.1P", ".1P", "?.1p=github.com/o/r", "?%2E1P=github.com/o/r", "??.1P=x", "?.1P=%zz"} {
+		vs = append(vs, vector{"kind": "query", "input": q})
+	}
+	for _, v := range vs {
+		if v["kind"] != "query" {
+			continue
+		}
+		q := v["input"].(string)
+		parserNoRepo := link.ParseQuery(q).Error == "The link has no .1P (repository) parameter."
+		if noRepo(v) != parserNoRepo {
+			t.Errorf("%q: noRepo %v, parser %v", q, noRepo(v), parserNoRepo)
+		}
+	}
+}
+
 // TestRepoVectorsLoad checks that the repo's own file loads and that every vector has the keys the meaning
 // rests on, so a key renamed or dropped there before a release is seen here. It also refuses two keys that differ
 // only in case: Go's encoding/json matches keys case-insensitively and JavaScript does not, so the Go tests and
@@ -107,12 +131,15 @@ func TestRepoVectorsLoad(t *testing.T) {
 			t.Fatalf("vector %d lacks kind, input or want.ok", i)
 		}
 		for _, m := range []map[string]any{v, w} {
-			seen := map[string]bool{}
+			var keys []string
 			for k := range m {
-				if seen[strings.ToLower(k)] {
-					t.Errorf("vector %d: two keys differ only in case: %q", i, k)
+				for _, o := range keys {
+					// EqualFold is the folding encoding/json uses, wider than ToLower (U+017F matches "s").
+					if strings.EqualFold(k, o) {
+						t.Errorf("vector %d: keys %q and %q differ only in case", i, o, k)
+					}
 				}
-				seen[strings.ToLower(k)] = true
+				keys = append(keys, k)
 			}
 		}
 		if w["ok"] == true {
