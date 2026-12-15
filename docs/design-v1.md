@@ -162,18 +162,18 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     to the board's folder at the commit.
   - It needs only static hosting, so it can move between hosts.
   - It redirects only to the commit page, or the board's folder at the commit, of a repository path on
-    a forge whose URL pattern it knows. Any
-    other host (a self-hosted Forgejo or cgit gives no sign of which software it runs), and any link
-    without a commit, gets a page showing the parsed fields and links instead.
+    a forge whose URL pattern it knows. Any other host (a self-hosted Forgejo or cgit gives no sign of
+    which software it runs), and any link without a commit, gets a page showing the parsed fields and
+    links instead.
   - Because it reads only the parameters, a printed link keeps working if the hosting behind
     `id.openhpid.org` changes.
-- **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6 (41 by 41
-  modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character commit,
-  which the QR code does not use (decision 12), would give 67 characters: version 5 at M and version 6 at
-  Q. (These figures are from the ISO/IEC 18004 byte-mode capacities. An encoder may raise the
-  error-correction level when the version has room, so "at M" means at least M.) The marked size, with
-  quiet zone and frame, is in "The QR mark"; it follows from the module size the marking can hold, which
-  needs a test print.
+- **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6
+  (41 by 41 modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character
+  commit, which the QR code does not use (decision 12), would give 67 characters: version 5 at M and
+  version 6 at Q. (These figures are from the ISO/IEC 18004 byte-mode capacities. An encoder may raise
+  the error-correction level when the version has room, so "at M" means at least M.) The marked size,
+  with quiet zone and frame, is in "The QR mark"; it follows from the module size the marking can hold,
+  which needs a test print.
 - **Manifest, optional, in the project's repo.** A project that publishes an OpenHPID manifest file in
   its own repo gets a richer page. For each stamped commit the manifest lists the revision, links to its
   fabrication outputs, BOM and docs, and the sha256 of each output file.

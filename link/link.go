@@ -68,8 +68,9 @@ func noDash(segs []string) bool {
 func ownerRepo(segs []string) bool { return len(segs) == 2 && noDash(segs) }
 
 // forges are the hosts redirected to. Only their commit pages, or a board's folder at the commit, are; any other
-// host, and a link with no commit, gets a page. GitHub and Codeberg repositories are exactly owner/repo. GitLab nests groups, and no GitLab path
-// segment starts with "-", which rules out its "/-/" routes. No segment on any of the three starts with "-".
+// host, and a link with no commit, gets a page. GitHub and Codeberg repositories are exactly owner/repo. GitLab
+// nests groups, and no GitLab path segment starts with "-", which rules out its "/-/" routes. No segment on any of
+// the three starts with "-".
 var forges = map[string]forge{
 	"github.com": {
 		shape:  ownerRepo,
