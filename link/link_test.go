@@ -2,7 +2,10 @@ package link
 
 import (
 	"encoding/json"
+	"net/url"
 	"os"
+	"path"
+	"strings"
 	"testing"
 )
 
@@ -123,6 +126,13 @@ func TestRedirectsStayOnKnownForges(t *testing.T) {
 		}
 		if !known || r.Commit == "" || red != want || red[:len(p)] != p {
 			t.Errorf("%q redirects to %q", v.Input, red)
+		}
+		// Independent of the board check: the redirect stays under the repository and has no "." or ".."
+		// segment or empty segment that a browser or forge would resolve elsewhere.
+		u, err := url.Parse(red)
+		if err != nil || u.RawQuery != "" || u.Fragment != "" || path.Clean(u.Path) != u.Path ||
+			!strings.HasPrefix(red, forges[r.Host].repo(r.Path)+"/") {
+			t.Errorf("%q redirects outside its repository: %q", v.Input, red)
 		}
 	}
 }

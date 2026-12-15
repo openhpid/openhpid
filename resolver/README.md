@@ -8,12 +8,12 @@ A link carries the design in two IEC 61406-2 parameters:
 https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
 ```
 
-- `.1P` is the forge path, then `!<board>` when the repo has several boards.
+- `.1P` is the forge path, then `!` and the board's folder when the repo has several boards.
 - `.2P` is the revision, then `!<commit>`.
 
 The page reads these values, then:
 
-- **Known forge** (GitHub, GitLab, Codeberg): it opens the commit there. It never redirects a link with no commit, or a path that is not a repository on that forge.
+- **Known forge** (GitHub, GitLab, Codeberg): it opens the commit there, or with a board the board's folder at the commit. It never redirects a link with no commit, or a path that is not a repository on that forge.
 - **Any other host**: it shows the parsed fields and links, and never redirects.
 - **Typed text block**: a form turns the line printed on a board into the same lookup.
 

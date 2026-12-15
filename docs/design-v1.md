@@ -158,14 +158,16 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     `!` (`%2F`, `%21`), which decode to the same values but lengthen the URL: 106 characters instead of
     100 for the example. DIN SPEC 91406 Req. 5.2 also forbids %-encoding a reserved character.
 - **Static resolver, no sign-up** (`../resolver/`).
-  - It reads the parameters and sends the browser to the forge's page for the commit.
+  - It reads the parameters and sends the browser to the forge's page for the commit, or with a board
+    to the board's folder at the commit.
   - It needs only static hosting, so it can move between hosts.
-  - It redirects only to the commit page of a repository path on a forge whose URL pattern it knows. Any
+  - It redirects only to the commit page, or the board's folder at the commit, of a repository path on
+    a forge whose URL pattern it knows. Any
     other host (a self-hosted Forgejo or cgit gives no sign of which software it runs), and any link
     without a commit, gets a page showing the parsed fields and links instead.
   - Because it reads only the parameters, a printed link keeps working if the hosting behind
     `id.openhpid.org` changes.
-- **QR size.** It grows with the repo path. The example URL is 100 characters: QR version 6 (41 by 41
+- **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6 (41 by 41
   modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character commit,
   which the QR code does not use (decision 12), would give 67 characters: version 5 at M and version 6 at
   Q. (These figures are from the ISO/IEC 18004 byte-mode capacities. An encoder may raise the
@@ -258,7 +260,7 @@ and 16). Both were read in full; neither is reproduced here.
   example URL, with the full commit and a 24-character forge path, is exactly 100. A longer forge path,
   or a board (`!` and its folder), takes it past 100, an exception the project has to justify: the path,
   the board and the full commit are the identity. A board folder is not shortened to stay under 100, since
-  the resolver opens it as written; the limit of 255 holds.
+  the resolver opens it as written; the maker keeps the URL within 255.
 - **Content (Req. 6):** the code holds the URL as plain text and nothing else.
 - **Symbology (Req. 7):** only 2D codes standardized by ISO/IEC for at least 4 years, which include QR
   (ISO/IEC 18004) and Data Matrix (ISO/IEC 16022). v1 uses QR.

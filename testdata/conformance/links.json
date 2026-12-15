@@ -1975,6 +1975,125 @@
         "ok": false,
         "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
       }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=gitlab.com/group/sub/repo!boards/controller&.2P=G1!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+      "want": {
+        "ok": true,
+        "host": "gitlab.com",
+        "path": "group/sub/repo",
+        "board": "boards/controller",
+        "revision": "G1",
+        "commit": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+        "dirty": false,
+        "redirect": "https://gitlab.com/group/sub/repo/-/tree/1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d/boards/controller",
+        "links": {
+          "forge": "https://gitlab.com/group/sub/repo/-/tree/1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d/boards/controller",
+          "repo": "https://gitlab.com/group/sub/repo",
+          "swh": "https://archive.softwareheritage.org/swh:1:rev:1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=gitlab.com%2Fgroup%2Fsub%2Frepo"
+        },
+        "link": "https://id.openhpid.org/?.1P=gitlab.com/group/sub/repo!boards/controller&.2P=G1!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/r!boards/ctrl B 1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "boards/ctrl",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/tree/1a2b3c4/boards/ctrl",
+        "links": {
+          "forge": "https://github.com/o/r/tree/1a2b3c4/boards/ctrl",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r!boards/ctrl&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "https://github.com/o/r.git/!hw.git B 1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "hw.git",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/tree/1a2b3c4/hw.git",
+        "links": {
+          "forge": "https://github.com/o/r/tree/1a2b3c4/hw.git",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r!hw.git&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/r!boards/ctrl/ B 1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/o/r!%5C&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/o/r!a%5Cb&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/o/r!%2E%2E&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/o/r!boards%2F%2E%2E%2Fctrl&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/o/r!%C3%A9&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/o/r!a%2F%2Fb&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
     }
   ]
 }
