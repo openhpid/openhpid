@@ -104,7 +104,9 @@ the requirements on any build that stamps:
 - **Placement.** The whole stamp, at its longest (a placeholder or `+dirty`), sits inside the board
   outline, clear of other marks; a split stamp, each run. Panelization tools can drop text that crosses
   the outline without a warning, so the build checks that the stamp, every run of it, reached the
-  fabrication files. The board file keeps the mark's area clear; a build that prints no mark leaves it
+  fabrication files. It finds each run as a whole text, equal to that run. Each run is part of the
+  one-line stamp, so a check that accepts part of the stamp, or the run inside a longer text, can pass
+  with a run missing. The board file keeps the mark's area clear; a build that prints no mark leaves it
   empty.
 - **Forks.** A fork's build names the fork, so its stamp leads to the commit it was built from.
 - **Short SHA.** The SHA is printed at 7 hex characters. A build that checks out one commit cannot test
