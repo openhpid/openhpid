@@ -72,16 +72,15 @@ the requirements on any build that stamps:
   board allows it (decision 14).
   - A board too narrow for one line splits it into two runs, only between the forge path (with the board,
     if any) and the revision: `github.com/example/board` and `B 1a2b3c4`. Each run is whole on one line.
-    The runs need not be next to each other or on the same side, and are read path run first. Files
-    plotted outside the build say so in the second run, for example `UNSTAMPED`.
-  - A board with no room even for each run makes room (or prints smaller text); the stamp is not split
+    The runs need not be next to each other or on the same side, and are read path run first.
+  - A board with no room for one of the runs makes room or prints smaller text; the stamp is not split
     anywhere else and the host is not dropped.
   - Example, not a requirement (issue #40): on a Nano-format board, 43.2 × 18 mm, the longest strip
     along the board clear of other silk, mask openings and courtyards (their real outlines) is 19.8 mm
     on the bottom and 11.0 mm on top. The board's 40-character one-line stamp is 27.6 mm at 0.8 mm text.
     Its path run is 19.9 mm at 0.8 mm, just over the bottom strip, and 18.7 mm at 0.75 mm. The second
     run is 6.9 mm with a commit, 10.5 mm with `+dirty` and 7.3 mm with the placeholder `PR-123`, at
-    0.8 mm; `PR-123 preview` does not fit, so a board this narrow prints a short placeholder.
+    0.8 mm; `PR-123 preview` does not fit, so this board needs a short placeholder.
 - **What the commit field holds:**
   - for a build of a commit that exists at build time (a branch, a tag, or a local checkout): the first
     7 hex characters of that commit, with `+dirty` after it when a tracked source file differs from it.
