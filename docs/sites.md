@@ -23,6 +23,18 @@ How the three sites are built and served, and the decisions behind them. Decided
   repository's GitHub Pages site is turned off. `openhpid.org` stays verified on the GitHub org, so nobody else can
   claim one of its subdomains there.
 
+## The domain
+
+- **Registration.** `openhpid.org` was registered on 2026-12-10 (2026-12-11 UTC) through Cloudflare Registrar, for
+  one year: it expires on 2027-12-11. Auto-renewal and the registrar lock are on. The lock shows in the registry as
+  `client transfer prohibited` (RDAP, checked 2026-12-15); auto-renewal is an account setting, not public.
+- **DNS.** Cloudflare, in the same account as the registration and the three Pages projects.
+- **Who can act.** One person holds the Cloudflare account and the GitHub org today. Nobody else can renew the
+  domain, change its DNS or recover the account (still open).
+- **Still open.** A registration for several years, and a second person who can act on the Cloudflare account.
+- **Security contact.** `SECURITY.md` names GitHub's private vulnerability reporting. Each site serves
+  `/.well-known/security.txt` from `theme/security.txt`; its `Expires` is renewed with the domain.
+
 ## Security headers
 
 Every site sends:

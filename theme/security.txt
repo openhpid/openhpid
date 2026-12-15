@@ -1,0 +1,6 @@
+# Security contact for OpenHPID: openhpid.org, docs.openhpid.org, id.openhpid.org and the code at
+# https://github.com/openhpid/openhpid. Renew Expires with the domain (docs/sites.md, "The domain").
+Contact: https://github.com/openhpid/openhpid/security/advisories/new
+Expires: 2027-12-11T00:00:00Z
+Policy: https://github.com/openhpid/openhpid/blob/main/SECURITY.md
+Preferred-Languages: en

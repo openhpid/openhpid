@@ -10,6 +10,8 @@ case "$(hugo version)" in
 *) echo "build.sh: needs Hugo $hugo_version, found: $(hugo version)" >&2; exit 1 ;;
 esac
 hugo --minify --cleanDestinationDir
+mkdir -p public/.well-known
+cp ../theme/security.txt public/.well-known/security.txt
 if command -v pagefind >/dev/null; then
   pagefind --site public
 else
