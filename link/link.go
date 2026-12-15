@@ -2,7 +2,7 @@
 //
 // A link carries a design in two IEC 61406-2 parameters:
 //
-//	.1P = <forge path>[!<board>]   e.g. github.com/example/board
+//	.1P = <forge path>[!<board>]   e.g. github.com/example/board, or github.com/example/hw!boards/controller
 //	.2P = <revision>[!<commit>]    e.g. B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
 //
 // Each value is split at its last "!". The package has no I/O: the resolver page (compiled to WebAssembly),
@@ -47,12 +47,13 @@ type Target struct {
 	Links    Links  `json:"links"`
 }
 
-// forge describes a host whose repository and commit URLs are known. shape checks that a path is a repository
-// and not another route on the forge.
+// forge describes a host whose repository, commit and folder URLs are known. shape checks that a path is a
+// repository and not another route on the forge. tree is folder dir of the repository at commit c.
 type forge struct {
 	shape  func(segs []string) bool
 	repo   func(p string) string
 	commit func(p, c string) string
+	tree   func(p, c, dir string) string
 }
 
 func noDash(segs []string) bool {
@@ -66,24 +67,28 @@ func noDash(segs []string) bool {
 
 func ownerRepo(segs []string) bool { return len(segs) == 2 && noDash(segs) }
 
-// forges are the hosts redirected to. Only their commit pages are; any other host, and a link with no commit,
-// gets a page. GitHub and Codeberg repositories are exactly owner/repo. GitLab nests groups, and no GitLab path
-// segment starts with "-", which rules out its "/-/" routes. No segment on any of the three starts with "-".
+// forges are the hosts redirected to. Only their commit pages, or a board's folder at the commit, are; any other
+// host, and a link with no commit, gets a page. GitHub and Codeberg repositories are exactly owner/repo. GitLab
+// nests groups, and no GitLab path segment starts with "-", which rules out its "/-/" routes. No segment on any of
+// the three starts with "-".
 var forges = map[string]forge{
 	"github.com": {
 		shape:  ownerRepo,
 		repo:   func(p string) string { return "https://github.com/" + p },
 		commit: func(p, c string) string { return "https://github.com/" + p + "/commit/" + c },
+		tree:   func(p, c, dir string) string { return "https://github.com/" + p + "/tree/" + c + "/" + dir },
 	},
 	"gitlab.com": {
 		shape:  func(segs []string) bool { return len(segs) >= 2 && noDash(segs) },
 		repo:   func(p string) string { return "https://gitlab.com/" + p },
 		commit: func(p, c string) string { return "https://gitlab.com/" + p + "/-/commit/" + c },
+		tree:   func(p, c, dir string) string { return "https://gitlab.com/" + p + "/-/tree/" + c + "/" + dir },
 	},
 	"codeberg.org": {
 		shape:  ownerRepo,
 		repo:   func(p string) string { return "https://codeberg.org/" + p },
 		commit: func(p, c string) string { return "https://codeberg.org/" + p + "/commit/" + c },
+		tree:   func(p, c, dir string) string { return "https://codeberg.org/" + p + "/src/commit/" + c + "/" + dir },
 	},
 }
 
@@ -104,6 +109,17 @@ func splitLast(v string) (string, string) {
 }
 
 func fail(msg string) Result { return Result{Error: msg} }
+
+// folderOK reports whether b is a folder in a repository, relative to its root: names from [A-Za-z0-9._-] joined
+// by "/", with none empty, "." or "..", so it cannot leave the repository or name the root.
+func folderOK(b string) bool {
+	for _, s := range strings.Split(b, "/") {
+		if !segmentRE.MatchString(s) || s == "." || s == ".." {
+			return false
+		}
+	}
+	return true
+}
 
 // param returns the first value of a parameter, from the raw query so that "+" is not turned into a space: a
 // stamp writes no "+", and one that arrives anyway is an error, not a space. found is false when the parameter
@@ -165,8 +181,8 @@ func ParseFields(p1, p2 string) Result {
 	if f, known := forges[host]; known && !f.shape(parts) {
 		return fail(`"` + host + "/" + path + `" is not a repository path on ` + host + ".")
 	}
-	if board != "" && !fieldRE.MatchString(board) {
-		return fail("The board name has characters outside A-Z a-z 0-9 . _ -.")
+	if board != "" && !folderOK(board) {
+		return fail("The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /.")
 	}
 	revision, commit := splitLast(p2)
 	if revision != "" && !fieldRE.MatchString(revision) {
@@ -193,8 +209,13 @@ func ParseTextBlock(text string) Result {
 	} else {
 		path = strings.TrimPrefix(path, "https://")
 	}
-	path = strings.TrimRight(path, "/")
-	path = strings.TrimSuffix(path, ".git")
+	// Trim a trailing "/" and ".git" from the repository only: a board after "!" is a folder, refused if
+	// malformed, not mapped to another.
+	i := strings.LastIndex(path, "!")
+	if i < 0 {
+		i = len(path)
+	}
+	path = strings.TrimSuffix(strings.TrimRight(path[:i], "/"), ".git") + path[i:]
 	last := jsLower(words[len(words)-1])
 	dirty := strings.HasSuffix(last, "+dirty")
 	sha := strings.TrimSuffix(last, "+dirty")
@@ -233,7 +254,8 @@ func isSpace(c rune) bool {
 	return c >= 0x2000 && c <= 0x200A
 }
 
-// Target returns where a parsed design leads. It must only be called on an OK result.
+// Target returns where a parsed design leads: on a known forge, the commit, or with a board the board's folder at
+// that commit. It must only be called on an OK result.
 func (r Result) Target() Target {
 	var swh string
 	if len(r.Commit) == 40 {
@@ -242,7 +264,9 @@ func (r Result) Target() Target {
 	swhSearch := "https://archive.softwareheritage.org/browse/search/?q=" + url.QueryEscape(r.Host+"/"+r.Path)
 	if f, known := forges[r.Host]; known {
 		u := f.repo(r.Path)
-		if r.Commit != "" {
+		if r.Commit != "" && r.Board != "" {
+			u = f.tree(r.Path, r.Commit, r.Board)
+		} else if r.Commit != "" {
 			u = f.commit(r.Path, r.Commit)
 		}
 		t := Target{Links: Links{Forge: u, Repo: f.repo(r.Path), SWH: swh, SWHSearch: swhSearch}}

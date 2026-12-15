@@ -45,8 +45,10 @@ Fields:
 - **Repo:** the full forge path, host included (`github.com/example/board`,
   `codeberg.org/owner/repo`, `gitlab.com/group/sub/repo`). No forge is the default, and no registry
   allocates names. Renames are covered under Resolution.
-- **Board:** given only when a repo holds more than one board. It is part of the stamp and of the URL's
-  `.1P` (decision 13).
+- **Board:** given only when a repo holds more than one board: the board's folder in the repo, from its
+  root, with `/` between folders (`boards/controller`). Each folder name uses only `[A-Za-z0-9._-]`, and
+  none is `.` or `..`. It is part of the stamp and of the URL's `.1P` (decision 13), and the resolver
+  opens that folder at the commit.
 - **Revision:** the hardware revision in the project's own scheme, whatever that is: `B`, `1.2`,
   `rev3`. OpenHPID gives it no structure.
 - **Commit:** the source commit. The text block prints 7 hex characters; the QR code, when added,
@@ -126,8 +128,8 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
 
   `https://id.openhpid.org/?.1P=github.com/example/board&.2P=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d`
 
-  - **`.1P`:** the repo's full forge path. For a repo with several boards, `!<board>` follows it
-    (`.1P=gitlab.com/group/sub/repo!controller`).
+  - **`.1P`:** the repo's full forge path. For a repo with several boards, `!` and the board's folder
+    follow it (`.1P=gitlab.com/group/sub/repo!boards/controller`).
     - MH10.8.2 calls 1P the "Item Identification Code assigned by Supplier".
     - The forge path names the supplier (the repo's owner) as well as the item. That matters because the
       host is OpenHPID's resolver, not the manufacturer's own domain as in Part 2's example.
@@ -143,8 +145,11 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
       reported to allow the same set (community testing; no GitHub page states it).
     - A self-hosted forge may allow more, so a stamping build must refuse a repo path containing `!`.
     - A reader splits each value at its last `!`. A `.2P` with no `!` holds a revision and no commit.
-  - **Safe characters.** The board and revision are written in the URL with each character outside
-    `[A-Za-z0-9._-]` replaced by `-`, so a revision `rev 3` becomes `rev-3`.
+  - **Safe characters.** The revision is written in the URL with each character outside
+    `[A-Za-z0-9._-]` replaced by `-`, so a revision `rev 3` becomes `rev-3`. The board is a folder, so it
+    is not mapped: a mapped name would open another folder or none. A reader refuses a board that is not
+    one (an empty, `.` or `..` name, or a `/` at either end), and a stamping build refuses a board folder
+    whose names use other characters.
     - MH10.8.2 allows any UTF-8 after an identifier. But in a query a `+` decodes to a space, `&` ends
       the value, `#` ends the query and `%` starts an escape.
     - Part 1's character rules (ILS-7, Annex A) are not in the preview.
@@ -153,20 +158,22 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
     `!` (`%2F`, `%21`), which decode to the same values but lengthen the URL: 106 characters instead of
     100 for the example. DIN SPEC 91406 Req. 5.2 also forbids %-encoding a reserved character.
 - **Static resolver, no sign-up** (`../resolver/`).
-  - It reads the parameters and sends the browser to the forge's page for the commit.
+  - It reads the parameters and sends the browser to the forge's page for the commit, or with a board
+    to the board's folder at the commit.
   - It needs only static hosting, so it can move between hosts.
-  - It redirects only to the commit page of a repository path on a forge whose URL pattern it knows. Any
-    other host (a self-hosted Forgejo or cgit gives no sign of which software it runs), and any link
-    without a commit, gets a page showing the parsed fields and links instead.
+  - It redirects only to the commit page, or the board's folder at the commit, of a repository path on
+    a forge whose URL pattern it knows. Any other host (a self-hosted Forgejo or cgit gives no sign of
+    which software it runs), and any link without a commit, gets a page showing the parsed fields and
+    links instead.
   - Because it reads only the parameters, a printed link keeps working if the hosting behind
     `id.openhpid.org` changes.
-- **QR size.** It grows with the repo path. The example URL is 100 characters: QR version 6 (41 by 41
-  modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character commit,
-  which the QR code does not use (decision 12), would give 67 characters: version 5 at M and version 6 at
-  Q. (These figures are from the ISO/IEC 18004 byte-mode capacities. An encoder may raise the
-  error-correction level when the version has room, so "at M" means at least M.) The marked size, with
-  quiet zone and frame, is in "The QR mark"; it follows from the module size the marking can hold, which
-  needs a test print.
+- **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6
+  (41 by 41 modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character
+  commit, which the QR code does not use (decision 12), would give 67 characters: version 5 at M and
+  version 6 at Q. (These figures are from the ISO/IEC 18004 byte-mode capacities. An encoder may raise
+  the error-correction level when the version has room, so "at M" means at least M.) The marked size,
+  with quiet zone and frame, is in "The QR mark"; it follows from the module size the marking can hold,
+  which needs a test print.
 - **Manifest, optional, in the project's repo.** A project that publishes an OpenHPID manifest file in
   its own repo gets a richer page. For each stamped commit the manifest lists the revision, links to its
   fabrication outputs, BOM and docs, and the sha256 of each output file.
@@ -250,9 +257,10 @@ and 16). Both were read in full; neither is reproduced here.
   query and fragment. Its characters are only RFC 3986's reserved and unreserved ones. A reserved
   character is used only for the purpose RFC 3986 reserves it for, and never %-encoded. The URL should be
   at most 100 characters unless the maker judges more absolutely necessary, and must not exceed 255. The
-  example URL, with the full commit and a 24-character forge path, is exactly 100. A longer forge path
-  takes it past 100, an exception the project has to justify: the path and the full commit are the
-  identity.
+  example URL, with the full commit and a 24-character forge path, is exactly 100. A longer forge path,
+  or a board (`!` and its folder), takes it past 100, an exception the project has to justify: the path,
+  the board and the full commit are the identity. A board folder is not shortened to stay under 100, since
+  the resolver opens it as written; the maker keeps the URL within 255.
 - **Content (Req. 6):** the code holds the URL as plain text and nothing else.
 - **Symbology (Req. 7):** only 2D codes standardized by ISO/IEC for at least 4 years, which include QR
   (ISO/IEC 18004) and Data Matrix (ISO/IEC 16022). v1 uses QR.
@@ -342,8 +350,9 @@ without project-specific terms 2026-12-13.
    and commit. Unstamped files say so.
 9. **Host always printed:** `github.com/owner/repo`, `codeberg.org/…`, `gitlab.com/group/sub/repo`.
 10. **Resolver:** redirects with no sign-up to the commit page of a repository on forges whose URL
-    pattern it knows. Other hosts get a page instead, and so do links without a commit (clarified
-    2026-12-13, when the resolver was built). An optional manifest
+    pattern it knows, or with a board to the board's folder at that commit (added 2026-12-15). Other
+    hosts get a page instead, and so do links without a commit (clarified 2026-12-13, when the resolver
+    was built). An optional manifest
     in the project's own repo gives a richer page. URL shape: decision 13.
 11. **Old outputs:** release assets per tag on the hosting forge, with sha256 in the manifest to verify
     copies. Source is recoverable by full SHA from any mirror or archive (by the 7-character prefix only
@@ -357,10 +366,11 @@ without project-specific terms 2026-12-13.
     - Revised twice on 2026-12-11: a repo ID pinned in the manifest is unreachable after a rename, and a
       commit check passes for a fork.
 13. **URL shape:** all identity in IEC 61406-2 parameters with an empty path.
-    - `.1P` is the forge path, with `!<board>` for a repo with several boards.
+    - `.1P` is the forge path, with `!` and the board's folder for a repo with several boards.
     - `.2P` is the revision, `!`, then the commit.
-    - Board and revision map characters outside `[A-Za-z0-9._-]` to `-`; a repo path containing `!` is
-      refused.
+    - The revision maps characters outside `[A-Za-z0-9._-]` to `-`. The board is a folder and is not
+      mapped; one that is not a clean relative folder is refused (changed 2026-12-15). A repo path
+      containing `!` is refused.
     - This replaces the path form of decision 10, since clause 5.1.1 puts a type-level link's data
       elements in the query string. It leaves the path and non-SIDI parameters to data "not expected to
       be relevant for users other than the manufacturer".
@@ -373,7 +383,8 @@ without project-specific terms 2026-12-13.
 - **Anchoring the outputs** to the board or the commit (for example a manifest committed in the source
   tree), so their hashes do not depend on who holds the path.
 - **The board in the text block:** how the printed text separates the board from the revision when a
-  repo has several boards. The URL uses `!`.
+  repo has several boards. The URL uses `!`. The board is a folder path and may hold `/`; a board with
+  no `/` still cannot be told from a revision word.
 - **Letter case in `.1P`:** forge paths can mix case. GitHub ignores case but other forges may not, and
   Part 1's case rule (ILS-8) is not in the preview.
 - **The QR mark on a board:** the module size, error-correction level and polarity a fab's silkscreen

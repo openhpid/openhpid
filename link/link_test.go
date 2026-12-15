@@ -2,7 +2,10 @@ package link
 
 import (
 	"encoding/json"
+	"net/url"
 	"os"
+	"path"
+	"strings"
 	"testing"
 )
 
@@ -94,7 +97,8 @@ func boolString(b bool) string {
 }
 
 // TestRedirectsStayOnKnownForges checks the property the resolver's safety rests on, over every vector: a redirect
-// only ever goes to a commit page on a known forge, never to another host or route.
+// only ever goes to a commit page on a known forge, or with a board to that board's folder at the commit, never to
+// another host or route.
 func TestRedirectsStayOnKnownForges(t *testing.T) {
 	prefixes := map[string]string{
 		"github.com":   "https://github.com/",
@@ -114,8 +118,21 @@ func TestRedirectsStayOnKnownForges(t *testing.T) {
 			continue
 		}
 		p, known := prefixes[r.Host]
-		if !known || r.Commit == "" || red != forges[r.Host].commit(r.Path, r.Commit) || red[:len(p)] != p {
+		want := ""
+		if known && r.Board != "" {
+			want = forges[r.Host].tree(r.Path, r.Commit, r.Board)
+		} else if known {
+			want = forges[r.Host].commit(r.Path, r.Commit)
+		}
+		if !known || r.Commit == "" || red != want || red[:len(p)] != p {
 			t.Errorf("%q redirects to %q", v.Input, red)
+		}
+		// Independent of the board check: the redirect stays under the repository and has no "." or ".."
+		// segment or empty segment that a browser or forge would resolve elsewhere.
+		u, err := url.Parse(red)
+		if err != nil || u.RawQuery != "" || u.Fragment != "" || path.Clean(u.Path) != u.Path ||
+			!strings.HasPrefix(red, forges[r.Host].repo(r.Path)+"/") {
+			t.Errorf("%q redirects outside its repository: %q", v.Input, red)
 		}
 	}
 }
