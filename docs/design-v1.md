@@ -45,6 +45,19 @@ Fields:
 - **Repo:** the full forge path, host included (`github.com/example/board`,
   `codeberg.org/owner/repo`, `gitlab.com/group/sub/repo`). No forge is the default, and no registry
   allocates names. Renames are covered under Resolution.
+  - **Characters.** Each name in the path uses `[A-Za-z0-9._-]` and is not `.` or `..`. It may start
+    with `~` and a letter, digit or `_` (sourcehut's `git.sr.ht/~user/repo`). On GitHub, GitLab and
+    Codeberg no name starts with `-` or `~` or ends in `.git` (in any case); on GitLab none ends in `.atom`,
+    and on Codeberg none in `.atom`, `.rss` or `.wiki`. The forges serve those names as feeds or as
+    aliases of the repository without the suffix. A stamping build refuses
+    any other path before printing. `+` (Launchpad's `~user/+git/repo`) is refused: in a query a `+`
+    reads as a space.
+  - **Host.** A domain name, lowercase, with an optional port from 1 to 65535 written with no leading
+    zero. Its last label is not a
+    number: a browser reads a host such as `0x7f.1` as an IP address, so the page would show one host and
+    open another.
+  - **Case.** A reader lowercases the host and keeps the path as printed. GitHub and GitLab ignore case
+    in a path (checked 2026-12-15); a case-sensitive host needs it as printed.
 - **Board:** given only when a repo holds more than one board: the board's folder in the repo, from its
   root, with `/` between folders (`boards/controller`). Each folder name uses only `[A-Za-z0-9._-]`, and
   none is `.` or `..`. It is part of the stamp and of the URL's `.1P` (decision 13), and the resolver
@@ -70,11 +83,13 @@ A board file cannot contain its own commit's SHA, so the build injects the stamp
 fabrication files. Most EDA tools can do this with a text variable or field on the marking layer. These are
 the requirements on any build that stamps:
 
-- **Text.** `<forge path>[ <board>] <revision> <commit>`, usually on silkscreen, on one line where the
-  board allows it (decision 14).
-  - A board too narrow for one line splits it into two runs, only between the forge path (with the board,
-    if any) and the revision: `github.com/example/board` and `B 1a2b3c4`. Each run is whole on one line.
-    The runs need not be next to each other or on the same side, and are read path run first.
+- **Text.** `<forge path>[!<board>] <revision> <commit>`, usually on silkscreen, on one line where the
+  board allows it (decision 14). The board follows the forge path with `!`, as in `.1P`:
+  `github.com/example/hw!boards/controller B 1a2b3c4`. A word after a space is never a board: a reader
+  takes it as part of the revision, or refuses it if it holds `!` (decision 16).
+  - A board too narrow for one line splits it into two runs, only between the forge path (with `!` and
+    the board, if any) and the revision: `github.com/example/board` and `B 1a2b3c4`. Each run is whole on
+    one line. The runs need not be next to each other or on the same side, and are read path run first.
   - A board with no room for one of the runs makes room or prints smaller text; the stamp is not split
     anywhere else and the host is not dropped.
   - Example, not a requirement (issue #40): on a Nano-format board, 43.2 × 18 mm, the longest strip
@@ -91,6 +106,15 @@ the requirements on any build that stamps:
     for a pull or merge request: a visible placeholder instead of a commit, such as `PR-<n> preview`. A
     placeholder's last word must not read as a commit: 7 to 40 hex characters, in either case.
 - **Unstamped files.** Files plotted outside the build say so, for example `UNSTAMPED`.
+- **How a reader takes these.** A placeholder, `UNSTAMPED`, or a commit mistyped so it is not hex
+  (`la2b3c4`) is read as part of the revision, with no commit: the resolver says no commit was given.
+  The words are each project's own, so a reader cannot tell them apart from a revision (decision 16).
+  A reader of a typed text block also drops a leading `https://` or `http://` and a trailing `/` or
+  `.git` (in any case) from the repo path, and reads the commit in either case. It refuses a revision
+  word that holds `!` or `+dirty`, starts with `+`, or is a commit followed by `+` (`1a2b3c4+dirt`), which
+  the mapping to `-` would lose: a board
+  printed after a space (`!b`), a commit written the link's way (`B!1a2b3c4`), or `+dirty` away from the
+  commit. A `+` inside a revision (`B+`, `1.0.0+hw2`) maps to `-` like any other character.
 - **QR mark** (once v1 adds one, decision 3). The build generates it at export from the same commit as
   the text, and it is never committed to the board file. A board file cannot hold its own commit, so a
   mark committed with it names an earlier one, and every board ordered from it scans to a commit other
@@ -145,7 +169,7 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
       reported to allow the same set (community testing; no GitHub page states it).
     - A self-hosted forge may allow more, so a stamping build must refuse a repo path containing `!`.
     - A reader splits each value at its last `!`. A `.2P` with no `!` holds a revision and no commit.
-  - **Safe characters.** The revision is written in the URL with each character outside
+  - **Safe characters.** The revision is written in the URL with each Unicode code point outside
     `[A-Za-z0-9._-]` replaced by `-`, so a revision `rev 3` becomes `rev-3`. The board is a folder, so it
     is not mapped: a mapped name would open another folder or none. A reader refuses a board that is not
     one (an empty, `.` or `..` name, or a `/` at either end), and a stamping build refuses a board folder
@@ -171,19 +195,22 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
   tagged `v1.0.0` on. Until then, the format can still change, as decision 13 and the board's folder
   did.
   - A link with an empty path and a `.1P`, or a typed text block, that a v1.0.0 reader accepts gives the
-    same host, repo path, board, revision, commit and dirty mark in every later reader. One it refuses
-    stays refused. A link with no `.1P` has no v1 meaning, so a later format may give it one.
+    same host, repo path, board, revision, commit and dirty mark in every later reader. A link it refuses
+    stays refused; a link with no `.1P` has no v1 meaning, so a later format may give it one. A typed text
+    block it refuses may be accepted by a later reader, which can grow more lenient about what is typed.
   - Where a link leads may follow a forge: if a forge changes its commit or folder URLs, the redirect
-    changes with it. Error wording may change too.
+    changes with it. Error wording may change too, and a reader may add a warning (such as "this
+    commit looks mistyped") without changing what the link means.
   - A later format is told apart by a new data identifier or parameter, never by reading `.1P` or `.2P`
     differently. A v1.0.0 reader ignores parameters it does not know, so a new one only adds to what a
     link means: it never changes the fields above. A SHA-256 commit (still open) is such a case; its
     typed text block still prints 7 hex characters, which read as a v1 commit.
   - The conformance vectors (`testdata/conformance/links.json`) are append-only from that release: no
     vector is removed or reordered, and none changes its kind, input, result or parsed fields, or gains
-    a field with a value. New vectors go at the end. CI checks this against every release tag (v1.0.0 and
-    later) merged into the commit (`scripts/check-frozen-vectors.sh`). Releases are tagged on one line,
-    the default branch.
+    a field with a value other than a warning. A refused text block and a query with no `.1P` keep only
+    their kind and input. New vectors go at the end. CI checks this against every
+    release tag (v1.0.0 and later) merged into the commit (`scripts/check-frozen-vectors.sh`). Releases
+    are tagged on one line, the default branch.
 - **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6
   (41 by 41 modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character
   commit, which the QR code does not use (decision 12), would give 67 characters: version 5 at M and
@@ -343,7 +370,7 @@ Which module size and polarity a fab's silkscreen can hold is measured on a test
 ## Decisions
 
 Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 (14) and 2026-12-15
-(15). Restated without project-specific terms 2026-12-13.
+(15, 16). Restated without project-specific terms 2026-12-13.
 
 1. **Host:** `openhpid.org`, with printed links on a subdomain such as `id.openhpid.org`.
 2. **Naming:** the forge path, with no registry. Refined by 9.
@@ -398,22 +425,25 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
       elements in the query string. It leaves the path and non-SIDI parameters to data "not expected to
       be relevant for users other than the manufacturer".
 14. **Narrow boards:** the text is one line where the board allows it, and otherwise two runs split only
-    between the forge path (with the board, if any) and the revision ("Stamping"). The host stays printed
-    (decision 9), so neither a forge alias nor a resolver is needed to read it.
-15. **Stability:** from the release tagged `v1.0.0`, what a link with a `.1P` or a typed text block means
-    (accepted or refused, and its parsed fields) is fixed; the redirect may follow a forge's URL changes.
-    A later format uses a new identifier or parameter. Conformance vectors are append-only from then,
-    checked in CI ("Stability").
+    between the forge path (with `!` and the board, if any) and the revision ("Stamping"). The host stays
+    printed (decision 9), so neither a forge alias nor a resolver is needed to read it.
+15. **Stability:** from the release tagged `v1.0.0`, what a link with a `.1P` means (accepted or refused,
+    and its parsed fields), and what an accepted typed text block means, is fixed; the redirect may follow
+    a forge's URL changes. A later format uses a new identifier or parameter. Conformance vectors are
+    append-only from then, checked in CI ("Stability").
+16. **Reading before v1.0.0** (#46): the text block prints the board with `!`, as in `.1P`; a word after a
+    space is never a board. The host is lowercased and the path keeps its case. A path name may start
+    with `~` and a letter, digit or `_`. A host is a domain name whose last label is not a number, with a
+    port from 1 to 65535 and no leading zero; on a known forge no name ends in a suffix the forge reserves
+    (`.git`; GitLab `.atom`; Codeberg `.atom`, `.rss`, `.wiki`). A typed revision word that holds `!` or
+    `+dirty`, starts with `+`, or is a commit followed by `+` is refused. A placeholder, `UNSTAMPED` or a
+    mistyped commit reads as part of the revision, with no commit; reversed split runs are refused. A
+    reader may add warnings without changing meaning, and may accept typed text it refused before.
 
 ## Still open
 
 - **Anchoring the outputs** to the board or the commit (for example a manifest committed in the source
   tree), so their hashes do not depend on who holds the path.
-- **The board in the text block:** how the printed text separates the board from the revision when a
-  repo has several boards. The URL uses `!`. The board is a folder path and may hold `/`; a board with
-  no `/` still cannot be told from a revision word.
-- **Letter case in `.1P`:** forge paths can mix case. GitHub ignores case but other forges may not, and
-  Part 1's case rule (ILS-8) is not in the preview.
 - **The QR mark on a board:** the module size, error-correction level and polarity a fab's silkscreen
   holds, measured on a test coupon against the rules in "The QR mark". Below 0.35 mm departs from DIN
   SPEC 91406 Req. 8, which allows it only when the board has no room and the code can still be made in

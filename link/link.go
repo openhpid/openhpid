@@ -13,6 +13,7 @@ package link
 import (
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -56,9 +57,10 @@ type forge struct {
 	tree   func(p, c, dir string) string
 }
 
+// noDash reports that no segment starts with "-" or "~": no repository name on the known forges does.
 func noDash(segs []string) bool {
 	for _, s := range segs {
-		if strings.HasPrefix(s, "-") {
+		if strings.HasPrefix(s, "-") || strings.HasPrefix(s, "~") {
 			return false
 		}
 	}
@@ -93,11 +95,17 @@ var forges = map[string]forge{
 }
 
 var (
-	commitRE  = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
-	hostRE    = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
-	segmentRE = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
-	fieldRE   = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
-	unsafeRE  = regexp.MustCompile(`[^A-Za-z0-9._-]`)
+	commitRE = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+	hostRE   = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
+	// A name may start with "~" and a letter, digit or "_", for sourcehut-style owners (~user).
+	segmentRE = regexp.MustCompile(`^(~[A-Za-z0-9_][A-Za-z0-9._-]*|[A-Za-z0-9._-]+)$`)
+	// A typed revision word that is a commit followed by "+": a garbled "+dirty" (decision 16).
+	garbledRE = regexp.MustCompile(`^[0-9a-f]{7,40}\+`)
+	// A host label a WHATWG URL parser reads as a number, which makes the host an IPv4 address.
+	numberRE = regexp.MustCompile(`^([0-9]+|0x[0-9a-f]*)$`)
+	folderRE = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+	fieldRE  = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+	unsafeRE = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 )
 
 func splitLast(v string) (string, string) {
@@ -110,11 +118,48 @@ func splitLast(v string) (string, string) {
 
 func fail(msg string) Result { return Result{Error: msg} }
 
+// reservedSuffixes are the name endings a known forge serves as something other than a repository, in any case:
+// ".git" everywhere, GitLab's ".atom" feed, and Codeberg's ".atom" and ".rss" feeds and ".wiki", which it serves
+// as aliases of the repository without the suffix.
+var reservedSuffixes = map[string][]string{
+	"github.com":   {".git"},
+	"gitlab.com":   {".git", ".atom"},
+	"codeberg.org": {".git", ".atom", ".rss", ".wiki"},
+}
+
+// reserved reports whether a known forge's path holds a name the forge reserves, so a link with it does not name
+// one repository.
+func reserved(host string, parts []string) bool {
+	for _, p := range parts {
+		p = strings.ToLower(p)
+		for _, suffix := range reservedSuffixes[host] {
+			if strings.HasSuffix(p, suffix) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// hostOK refuses a host a browser would not read as the same domain name: one whose last label is a number (a
+// browser reads "0x7f.1" as 127.0.0.1, so the page would show one host and link another), and a port outside
+// 1 to 65535, which makes no valid URL. hostRE has already checked the characters.
+func hostOK(h string) bool {
+	name, port, hasPort := strings.Cut(h, ":")
+	if hasPort {
+		// No leading zero: a browser opens ":080" as ":80", so the page would show one host and open another.
+		if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 || port[0] == '0' {
+			return false
+		}
+	}
+	return !numberRE.MatchString(name[strings.LastIndex(name, ".")+1:])
+}
+
 // folderOK reports whether b is a folder in a repository, relative to its root: names from [A-Za-z0-9._-] joined
 // by "/", with none empty, "." or "..", so it cannot leave the repository or name the root.
 func folderOK(b string) bool {
 	for _, s := range strings.Split(b, "/") {
-		if !segmentRE.MatchString(s) || s == "." || s == ".." {
+		if !folderRE.MatchString(s) || s == "." || s == ".." {
 			return false
 		}
 	}
@@ -162,7 +207,7 @@ func ParseFields(p1, p2 string) Result {
 	host := jsLower(parts[0])
 	isASCII := !strings.ContainsFunc(parts[0], func(c rune) bool { return c >= utf8.RuneSelf })
 	parts = parts[1:]
-	if !isASCII || !hostRE.MatchString(host) {
+	if !isASCII || !hostRE.MatchString(host) || !hostOK(host) {
 		shown := repo
 		if len(parts) > 0 {
 			shown = host
@@ -170,15 +215,15 @@ func ParseFields(p1, p2 string) Result {
 		return fail(`"` + shown + `" is not a forge host name.`)
 	}
 	if len(parts) < 2 {
-		return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'.")
+		return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'.")
 	}
 	for _, s := range parts {
 		if !segmentRE.MatchString(s) || s == "." || s == ".." {
-			return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'.")
+			return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'.")
 		}
 	}
 	path := strings.Join(parts, "/")
-	if f, known := forges[host]; known && !f.shape(parts) {
+	if f, known := forges[host]; known && (!f.shape(parts) || reserved(host, parts)) {
 		return fail(`"` + host + "/" + path + `" is not a repository path on ` + host + ".")
 	}
 	if board != "" && !folderOK(board) {
@@ -194,10 +239,11 @@ func ParseFields(p1, p2 string) Result {
 	return Result{OK: true, Host: host, Path: path, Board: board, Revision: revision, Commit: commit}
 }
 
-// ParseTextBlock parses the text block printed on a board: "<forge path>[ <board>] <revision...> <commit>[+dirty]",
-// e.g. "github.com/example/board B 1a2b3c4". The first word is the path. The last word is the commit only when a
-// revision comes before it, so "path 20261213" is a revision. A board is not told apart from a multi-word
-// revision, so it is folded into the revision. "+dirty" marks a build from uncommitted changes.
+// ParseTextBlock parses the text block printed on a board: "<forge path>[!<board>] <revision...> <commit>[+dirty]",
+// e.g. "github.com/example/board B 1a2b3c4" or "github.com/example/hw!boards/controller B 1a2b3c4". The first word
+// is the path, with the board after "!". The last word is the commit only when a revision comes before it, so
+// "path 20261213" is a revision. Every other word is part of the revision, a word that names a folder included
+// (decision 16). "+dirty" marks a build from uncommitted changes.
 func ParseTextBlock(text string) Result {
 	words := strings.FieldsFunc(text, isSpace)
 	if len(words) == 0 {
@@ -215,7 +261,11 @@ func ParseTextBlock(text string) Result {
 	if i < 0 {
 		i = len(path)
 	}
-	path = strings.TrimSuffix(strings.TrimRight(path[:i], "/"), ".git") + path[i:]
+	repo := strings.TrimRight(path[:i], "/")
+	if strings.HasSuffix(strings.ToLower(repo), ".git") {
+		repo = repo[:len(repo)-len(".git")]
+	}
+	path = repo + path[i:]
 	last := jsLower(words[len(words)-1])
 	dirty := strings.HasSuffix(last, "+dirty")
 	sha := strings.TrimSuffix(last, "+dirty")
@@ -233,7 +283,22 @@ func ParseTextBlock(text string) Result {
 		p2 = rev + "!" + sha
 	}
 	r := ParseFields(path, p2)
-	if r.OK && hasCommit && dirty {
+	if !r.OK {
+		return r
+	}
+	// The "-" mapping would lose a board printed after a space ("!b"), a commit written the link's way
+	// ("B!1a2b3c4") or "+dirty" away from the commit ("+dirty", "1a2b3c4+dirty" as a revision). Refused, a later
+	// reader can still give them a reading; accepted, they would stay lossy (decision 16). A "+" inside a
+	// revision ("B+", "1.0.0+hw2") is the project's own and maps to "-" as any other character does; a commit
+	// followed by "+" ("1a2b3c4+dirt") is a garbled "+dirty" and refused. strings.ToLower, not jsLower, is
+	// deliberate: it lowers "İ" to "i", so "+DİRTY" is refused too, which is the safer reading.
+	for _, w := range revWords {
+		lw := strings.ToLower(w)
+		if strings.Contains(w, "!") || strings.HasPrefix(w, "+") || strings.Contains(lw, "+dirty") || garbledRE.MatchString(lw) {
+			return fail("A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit.")
+		}
+	}
+	if hasCommit && dirty {
 		r.Dirty = true
 	}
 	return r

@@ -550,7 +550,7 @@
       "input": "?.1P=github.com",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -558,7 +558,7 @@
       "input": "?.1P=github.com/o",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -566,7 +566,7 @@
       "input": "?.1P=github.com/o/../r",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -574,7 +574,7 @@
       "input": "?.1P=github.com/o/r%2F..%2Fx",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -710,7 +710,7 @@
       "input": "?.1P=gitlab.com/o/r/..&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -718,7 +718,7 @@
       "input": "?.1P=gitlab.com/o/./r&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -726,7 +726,7 @@
       "input": "?.1P=git.example.org/o/../r&.2P=A",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -750,7 +750,7 @@
       "input": "?.1P=github.com/o/r~x&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -758,7 +758,7 @@
       "input": "?.1P=github.com/o/r%25x&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -766,7 +766,7 @@
       "input": "?.1P=github.com/o/r%3Bx&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -774,7 +774,7 @@
       "input": "?.1P=github.com/o/r%20x&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -782,7 +782,7 @@
       "input": "?.1P=github.com/o/r%40x&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -790,7 +790,7 @@
       "input": "?.1P=github.com/o/r%3Ax&.2P=A!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -806,7 +806,7 @@
       "input": "?.1P=github.com/o/r%00",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -814,7 +814,7 @@
       "input": "?.1P=github.com/o/r%0A",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -822,7 +822,7 @@
       "input": "?.1P=github.com/%2F%2Fevil.com&.2P=A!abcdef1",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -1006,21 +1006,8 @@
       "kind": "text",
       "input": "github.com/x/y B 5e6f708+dirty+dirty",
       "want": {
-        "ok": true,
-        "host": "github.com",
-        "path": "x/y",
-        "board": "",
-        "revision": "B-5e6f708-dirty-dirty",
-        "commit": "",
-        "dirty": false,
-        "redirect": "",
-        "links": {
-          "forge": "https://github.com/x/y",
-          "repo": "https://github.com/x/y",
-          "swh": "",
-          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fx%2Fy"
-        },
-        "link": "https://id.openhpid.org/?.1P=github.com/x/y&.2P=B-5e6f708-dirty-dirty"
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -1270,7 +1257,7 @@
       "input": "github.com/o/rB1a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -1377,21 +1364,8 @@
       "kind": "text",
       "input": "github.com/o/r B 1a2b3c4d+DİRTY",
       "want": {
-        "ok": true,
-        "host": "github.com",
-        "path": "o/r",
-        "board": "",
-        "revision": "B-1a2b3c4d-D-RTY",
-        "commit": "",
-        "dirty": false,
-        "redirect": "",
-        "links": {
-          "forge": "https://github.com/o/r",
-          "repo": "https://github.com/o/r",
-          "swh": "",
-          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
-        },
-        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1a2b3c4d-D-RTY"
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -1693,7 +1667,7 @@
       "input": "github.com/o/r᠎B᠎1a2b3c4d",
       "want": {
         "ok": false,
-        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'."
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
       }
     },
     {
@@ -2085,6 +2059,2103 @@
       "want": {
         "ok": false,
         "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=GitHub.com/Example/Board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "Example/Board",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/Example/Board/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/Example/Board/commit/1a2b3c4",
+          "repo": "https://github.com/Example/Board",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2FExample%2FBoard"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/Example/Board&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "GitHub.com/Example/Board B 1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "Example/Board",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/Example/Board/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/Example/Board/commit/1a2b3c4",
+          "repo": "https://github.com/Example/Board",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2FExample%2FBoard"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/Example/Board&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=git.example.org/Group/Board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "git.example.org",
+        "path": "Group/Board",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.example.org/Group/Board",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.example.org%2FGroup%2FBoard"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.example.org/Group/Board&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=git.sr.ht/~user/board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "git.sr.ht",
+        "path": "~user/board",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.sr.ht/~user/board",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.sr.ht%2F~user%2Fboard"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.sr.ht/~user/board&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "git.sr.ht/~user/board B 1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "git.sr.ht",
+        "path": "~user/board",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.sr.ht/~user/board",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.sr.ht%2F~user%2Fboard"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.sr.ht/~user/board&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=git.sr.ht/~/board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=git.sr.ht/user~/board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=git.sr.ht/~~user/board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=github.com/~o/r&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "\"github.com/~o/r\" is not a repository path on github.com."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=git.sr.ht/~user/board!~ctrl&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "kind": "query",
+      "input": "?.1P=launchpad.net/~user/+git/board&.2P=B!1a2b3c4",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/hw boards/controller B 1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/hw",
+        "board": "",
+        "revision": "boards-controller-B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/hw/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/hw/commit/1a2b3c4",
+          "repo": "https://github.com/o/hw",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fhw"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/hw&.2P=boards-controller-B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/hw!boards/controller B 1a2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/hw",
+        "board": "boards/controller",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/hw/tree/1a2b3c4/boards/controller",
+        "links": {
+          "forge": "https://github.com/o/hw/tree/1a2b3c4/boards/controller",
+          "repo": "https://github.com/o/hw",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fhw"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/hw!boards/controller&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/r UNSTAMPED",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "UNSTAMPED",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=UNSTAMPED"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/r r12 PR-123 preview",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "r12-PR-123-preview",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=r12-PR-123-preview"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/r r12 PR-123",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "r12-PR-123",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=r12-PR-123"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "github.com/o/r B la2b3c4",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-la2b3c4",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-la2b3c4"
+      }
+    },
+    {
+      "kind": "text",
+      "input": "r1 abc1234 github.com/o/r",
+      "want": {
+        "ok": false,
+        "error": "\"r1\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2P=B!",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2P=!",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P="
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2P=",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P="
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2P",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P="
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2P=B&.2P=C!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B"
+      }
+    },
+    {
+      "input": "?.1p=github.com/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The link has no .1P (repository) parameter."
+      }
+    },
+    {
+      "input": "?%2E1P=github.com/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The link has no .1P (repository) parameter."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2p=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P="
+      }
+    },
+    {
+      "input": ".1P=github.com/o/r&.2P=B",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B"
+      }
+    },
+    {
+      "input": "??.1P=github.com/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The link has no .1P (repository) parameter."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r;.2P=B",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&&.2P=B",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r!a!b",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r%21boards&.2P=B%211a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "boards",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/tree/1a2b3c4/boards",
+        "links": {
+          "forge": "https://github.com/o/r/tree/1a2b3c4/boards",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r!boards&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=git.sr.ht/%7Euser/board&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "git.sr.ht",
+        "path": "~user/board",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.sr.ht/~user/board",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.sr.ht%2F~user%2Fboard"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.sr.ht/~user/board&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r&.2P=B!1a2b3c4+dirty",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The commit must be 7 to 40 lowercase hex characters."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r.git&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"github.com/o/r.git\" is not a repository path on github.com."
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/r.git&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"gitlab.com/g/r.git\" is not a repository path on gitlab.com."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/.git&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"github.com/o/.git\" is not a repository path on github.com."
+      }
+    },
+    {
+      "input": "?.1P=git.example.org/o/r.git&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "git.example.org",
+        "path": "o/r.git",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.example.org/o/r.git",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.example.org%2Fo%2Fr.git"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.example.org/o/r.git&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r/",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=https://github.com/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"https:\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=127.0.0.1/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"127.0.0.1\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=192.168.1.1/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"192.168.1.1\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=1.2/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"1.2\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=0x7f.1/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"0x7f.1\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.123/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.123\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.0x1f/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.0x1f\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:0/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:0\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:99999/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:99999\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:65535/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org:65535",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org:65535/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%3A65535%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org:65535/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org:1/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org:1",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org:1/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%3A1%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org:1/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=1example.org/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "1example.org",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://1example.org/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=1example.org%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=1example.org/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.1a/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.1a",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.1a/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.1a%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.1a/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=xn--bcher-kva.example/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "xn--bcher-kva.example",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://xn--bcher-kva.example/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=xn--bcher-kva.example%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=xn--bcher-kva.example/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=localhost/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"localhost\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=github.com./o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"github.com.\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=-a.example/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"-a.example\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=a_b.example/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"a_b.example\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:123456/o/r",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:123456\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/~sub/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"gitlab.com/g/~sub/r\" is not a repository path on gitlab.com."
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/~g/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"gitlab.com/~g/r\" is not a repository path on gitlab.com."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/~o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/~o/r\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=example.org/-o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org",
+        "path": "-o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org/-o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%2F-o%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org/-o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org/o/~r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org",
+        "path": "o/~r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org/o/~r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%2Fo%2F~r"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org/o/~r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org/~../r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=example.org/~./r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=example.org/~-x/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=example.org/~_/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org",
+        "path": "~_/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org/~_/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%2F~_%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org/~_/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org/~9/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org",
+        "path": "~9/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org/~9/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%2F~9%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org/~9/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org/o/...&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org",
+        "path": "o/...",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org/o/...",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%2Fo%2F..."
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org/o/...&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org/~user&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "?.1P=github.com/.o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": ".o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/.o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/.o/r/commit/1a2b3c4",
+          "repo": "https://github.com/.o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2F.o%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/.o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+          "repo": "https://github.com/o/r",
+          "swh": "https://archive.softwareheritage.org/swh:1:rev:1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4da",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4da",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4da"
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-1a2b3c",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1a2b3c"
+      }
+    },
+    {
+      "input": "github.com/o/r 1a2b3c4+dirty",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4 +dirty",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B +dirty",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B+dirty",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4-dirty",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-1a2b3c4-dirty",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1a2b3c4-dirty"
+      }
+    },
+    {
+      "input": "github.com/o/r B!1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B!C 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B cafe123 face456",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-cafe123",
+        "commit": "face456",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/face456",
+        "links": {
+          "forge": "https://github.com/o/r/commit/face456",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-cafe123!face456"
+      }
+    },
+    {
+      "input": "github.com/o/r B😀 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r é 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "-",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=-!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r -- 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "--",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=--!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r​B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "github.com/o/r B​C 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-C",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-C!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r.git/ B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r// B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r.GIT B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r.git.git B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"github.com/o/r.git\" is not a repository path on github.com."
+      }
+    },
+    {
+      "input": "github.com/o/r/.git B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "github.com/o/r.git",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P="
+      }
+    },
+    {
+      "input": "HTTPS://github.com/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"https:\" is not a forge host name."
+      }
+    },
+    {
+      "input": "Https://github.com/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"https:\" is not a forge host name."
+      }
+    },
+    {
+      "input": "https:/github.com/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"https:\" is not a forge host name."
+      }
+    },
+    {
+      "input": "//github.com/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"\" is not a forge host name."
+      }
+    },
+    {
+      "input": "git@github.com:o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"git@github.com:o\" is not a forge host name."
+      }
+    },
+    {
+      "input": "github.com:o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"github.com:o\" is not a forge host name."
+      }
+    },
+    {
+      "input": "www.github.com/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "www.github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://www.github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=www.github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=www.github.com/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r! B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r!/ B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The board must be a folder in the repository: names of A-Z a-z 0-9 . _ - joined by /."
+      }
+    },
+    {
+      "input": "github.com/o/r!b!c B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "github.com/o/r !b B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "git.sr.ht/%7Euser/board B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "github.com/o/r%21b B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "example.org:8443/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "example.org:8443",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org:8443/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%3A8443%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org:8443/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "xn--bcher-kva.example/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "xn--bcher-kva.example",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://xn--bcher-kva.example/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=xn--bcher-kva.example%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=xn--bcher-kva.example/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r UNSTAMPED 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "UNSTAMPED",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=UNSTAMPED!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B 0000000",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "0000000",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/0000000",
+        "links": {
+          "forge": "https://github.com/o/r/commit/0000000",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!0000000"
+      }
+    },
+    {
+      "input": "git.sr.ht/~../r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only at the start of a name and before a letter, digit or '_'."
+      }
+    },
+    {
+      "input": "127.0.0.1/o/r B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "\"127.0.0.1\" is not a forge host name."
+      }
+    },
+    {
+      "input": "github.com/o/r.git!hw B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "hw",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/tree/1a2b3c4/hw",
+        "links": {
+          "forge": "https://github.com/o/r/tree/1a2b3c4/hw",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r!hw&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r.GIT&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"github.com/o/r.GIT\" is not a repository path on github.com."
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/sub.git/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"gitlab.com/g/sub.git/r\" is not a repository path on gitlab.com."
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/r.atom&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"gitlab.com/g/r.atom\" is not a repository path on gitlab.com."
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/R.ATOM&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"gitlab.com/g/R.ATOM\" is not a repository path on gitlab.com."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r.atom&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r.atom",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r.atom/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r.atom/commit/1a2b3c4",
+          "repo": "https://github.com/o/r.atom",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr.atom"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r.atom&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.git&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.git\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=github.com/o.git/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"github.com/o.git/r\" is not a repository path on github.com."
+      }
+    },
+    {
+      "input": "?.1P=git.example.org/g/r.atom&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "git.example.org",
+        "path": "g/r.atom",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.example.org/g/r.atom",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.example.org%2Fg%2Fr.atom"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.example.org/g/r.atom&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=example.org:080/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:080\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:0443/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:0443\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:00001/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"example.org:00001\" is not a forge host name."
+      }
+    },
+    {
+      "input": "?.1P=example.org:80/o/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "example.org:80",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://example.org:80/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=example.org%3A80%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=example.org:80/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "gitlab.com/g/r.Git B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "gitlab.com",
+        "path": "g/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://gitlab.com/g/r/-/commit/1a2b3c4",
+        "links": {
+          "forge": "https://gitlab.com/g/r/-/commit/1a2b3c4",
+          "repo": "https://gitlab.com/g/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=gitlab.com%2Fg%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=gitlab.com/g/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "git.example.org/o/r.GIT B 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "git.example.org",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "",
+          "repo": "https://git.example.org/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=git.example.org%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=git.example.org/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4+dirty",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": true,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B-1 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-1",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B+ 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r 1.0.0+hw2 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "1.0.0-hw2",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=1.0.0-hw2!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B +x 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4+DIRTY+x",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.atom&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.atom\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.rss&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.rss\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.WIKI&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.WIKI\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o.atom/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o.atom/r\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4+",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4+dirt",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4+dlrty",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1A2B3C4+D",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B cafe12+x 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-cafe12-x",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-cafe12-x!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4 dirty",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-1a2b3c4-dirty",
+        "commit": "",
+        "dirty": false,
+        "redirect": "",
+        "links": {
+          "forge": "https://github.com/o/r",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1a2b3c4-dirty"
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4 1a2b3c4+dirty",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-1a2b3c4",
+        "commit": "1a2b3c4",
+        "dirty": true,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1a2b3c4!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r.rss&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r.rss",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r.rss/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r.rss/commit/1a2b3c4",
+          "repo": "https://github.com/o/r.rss",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr.rss"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r.rss&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=github.com/o/r.wiki&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r.wiki",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r.wiki/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r.wiki/commit/1a2b3c4",
+          "repo": "https://github.com/o/r.wiki",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr.wiki"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r.wiki&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/r.rss&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "gitlab.com",
+        "path": "g/r.rss",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://gitlab.com/g/r.rss/-/commit/1a2b3c4",
+        "links": {
+          "forge": "https://gitlab.com/g/r.rss/-/commit/1a2b3c4",
+          "repo": "https://gitlab.com/g/r.rss",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=gitlab.com%2Fg%2Fr.rss"
+        },
+        "link": "https://id.openhpid.org/?.1P=gitlab.com/g/r.rss&.2P=B!1a2b3c4"
+      }
+    },
+    {
+      "input": "?.1P=gitlab.com/g/r.wiki&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": true,
+        "host": "gitlab.com",
+        "path": "g/r.wiki",
+        "board": "",
+        "revision": "B",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://gitlab.com/g/r.wiki/-/commit/1a2b3c4",
+        "links": {
+          "forge": "https://gitlab.com/g/r.wiki/-/commit/1a2b3c4",
+          "repo": "https://gitlab.com/g/r.wiki",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=gitlab.com%2Fg%2Fr.wiki"
+        },
+        "link": "https://id.openhpid.org/?.1P=gitlab.com/g/r.wiki&.2P=B!1a2b3c4"
       }
     }
   ]

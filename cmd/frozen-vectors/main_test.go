@@ -48,6 +48,7 @@ func TestCompare(t *testing.T) {
 		{"appended", []vector{a, b, vec("query", "?.1P=github.com/o/c", true, "C")}, false},
 		{"redirect, error and links reworded", []vector{with(a, "redirect", "https://x"), with(with(b, "error", "no"), "links", "y")}, false},
 		{"new key with a zero value", []vector{with(a, "serial", ""), b}, false},
+		{"warning added", []vector{with(a, "warning", "the commit looks mistyped"), b}, false},
 		{"removed", []vector{a}, true},
 		{"reordered", []vector{b, a}, true},
 		{"inserted before", []vector{vec("query", "?.1P=github.com/o/z", true, "Z"), a, b}, true},
@@ -55,7 +56,7 @@ func TestCompare(t *testing.T) {
 		{"field renamed", []vector{with(with(a, "revision", nil), "rev", "B"), b}, true},
 		{"field dropped", []vector{with(a, "revision", nil), b}, true},
 		{"new key with a value", []vector{with(a, "serial", "x"), b}, true},
-		{"refused became accepted", []vector{a, with(b, "ok", true)}, true},
+		{"refused text became accepted", []vector{a, with(with(b, "ok", true), "revision", "R")}, false},
 		{"input changed", []vector{vec("query", "?.1P=github.com/o/a2", true, "B"), b}, true},
 		{"input2 added", []vector{func() vector { c := with(a, "ok", true); c["input2"] = "x"; return c }(), b}, true},
 	}
@@ -64,6 +65,26 @@ func TestCompare(t *testing.T) {
 		if (len(got) > 0) != c.bad {
 			t.Errorf("%s: problems %q, want problems: %v", c.name, got, c.bad)
 		}
+	}
+}
+
+// TestAcceptedTextStaysFixed checks that only a refused typed text is free: an accepted one keeps its fields and
+// stays accepted.
+func TestAcceptedTextStaysFixed(t *testing.T) {
+	x := vec("text", "github.com/o/r B 1a2b3c4", true, "B")
+	if got := compare([]vector{x}, []vector{with(x, "revision", "C")}); len(got) == 0 {
+		t.Error("accepted text changed a field: no problem reported")
+	}
+	if got := compare([]vector{x}, []vector{with(with(x, "ok", false), "revision", nil)}); len(got) == 0 {
+		t.Error("accepted text became refused: no problem reported")
+	}
+}
+
+// TestRefusedLinkStaysRefused checks that a refused link with a .1P cannot become accepted, unlike a typed text.
+func TestRefusedLinkStaysRefused(t *testing.T) {
+	q := vec("query", "?.1P=example.org/o/r~x", false, "")
+	if got := compare([]vector{q}, []vector{with(with(q, "ok", true), "host", "example.org")}); len(got) == 0 {
+		t.Error("refused link became accepted: no problem reported")
 	}
 }
 
