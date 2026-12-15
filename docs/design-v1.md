@@ -170,16 +170,20 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
 - **Stability (decision 15).** The link carries no version, so its meaning is fixed from the release
   tagged `v1.0.0` on. Until then, the format can still change, as decision 13 and the board's folder
   did.
-  - A `.1P`/`.2P` link with an empty path, or a typed text block, that a v1.0.0 reader accepts gives the
+  - A link with an empty path and a `.1P`, or a typed text block, that a v1.0.0 reader accepts gives the
     same host, repo path, board, revision, commit and dirty mark in every later reader. One it refuses
-    stays refused.
+    stays refused. A link with no `.1P` has no v1 meaning, so a later format may give it one.
   - Where a link leads may follow a forge: if a forge changes its commit or folder URLs, the redirect
     changes with it. Error wording may change too.
   - A later format is told apart by a new data identifier or parameter, never by reading `.1P` or `.2P`
-    differently. A SHA-256 commit (still open) is such a case.
+    differently. A v1.0.0 reader ignores parameters it does not know, so a new one only adds to what a
+    link means: it never changes the fields above. A SHA-256 commit (still open) is such a case; its
+    typed text block still prints 7 hex characters, which read as a v1 commit.
   - The conformance vectors (`testdata/conformance/links.json`) are append-only from that release: no
-    vector is removed or reordered, and none changes its kind, input, result or parsed fields. New
-    vectors go at the end. CI checks this against the latest `v*` tag (`scripts/check-frozen-vectors.sh`).
+    vector is removed or reordered, and none changes its kind, input, result or parsed fields, or gains
+    a field with a value. New vectors go at the end. CI checks this against every release tag (v1.0.0 and
+    later) merged into the commit (`scripts/check-frozen-vectors.sh`). Releases are tagged on one line,
+    the default branch.
 - **QR size.** It grows with the repo path and the board. The example URL is 100 characters: QR version 6
   (41 by 41 modules) at error correction M, and version 8 (49 by 49) at Q. For comparison, a 7-character
   commit, which the QR code does not use (decision 12), would give 67 characters: version 5 at M and

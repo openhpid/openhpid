@@ -1,7 +1,8 @@
 // Command frozen-vectors checks that the conformance vectors keep every released vector's meaning
-// (docs/design-v1.md, "Stability"): the released file's vectors are the first vectors of the current file, in
-// order, each with the same kind, input, result (accepted or refused) and, when accepted, the same parsed fields.
-// Redirect and link URLs and error wording may change. New vectors go after them.
+// (docs/design-v1.md, "Stability"). The released file's vectors must be the first vectors of the current file, in
+// order. In each, every key must keep its value, except the ones that may follow a forge or be reworded: the
+// redirect, the links, the canonical link and the error text. A key the current file adds to a released vector
+// must hold a zero value (empty, false or null), so an old link gains no new meaning. New vectors go after them.
 //
 //	go run ./cmd/frozen-vectors <released links.json> <current links.json>
 package main
@@ -10,22 +11,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"reflect"
+	"sort"
 )
 
-type vector struct {
-	Kind   string `json:"kind"`
-	Input  string `json:"input"`
-	Input2 string `json:"input2"`
-	Want   struct {
-		OK       bool   `json:"ok"`
-		Host     string `json:"host"`
-		Path     string `json:"path"`
-		Board    string `json:"board"`
-		Revision string `json:"revision"`
-		Commit   string `json:"commit"`
-		Dirty    bool   `json:"dirty"`
-	} `json:"want"`
-}
+// mayChange are the keys of a vector's "want" that are not part of its meaning.
+var mayChange = map[string]bool{"redirect": true, "links": true, "link": true, "error": true}
+
+type vector map[string]any
 
 func load(name string) ([]vector, error) {
 	data, err := os.ReadFile(name)
@@ -41,16 +34,61 @@ func load(name string) ([]vector, error) {
 	return file.Vectors, nil
 }
 
+// meaning is a vector with "want" reduced to the keys that are its meaning.
+func meaning(v vector) map[string]any {
+	m := map[string]any{}
+	for k, x := range v {
+		if k != "want" {
+			m[k] = x
+		}
+	}
+	if w, ok := v["want"].(map[string]any); ok {
+		for k, x := range w {
+			if !mayChange[k] {
+				m["want."+k] = x
+			}
+		}
+	} else {
+		m["want"] = v["want"]
+	}
+	return m
+}
+
+func zero(x any) bool {
+	switch x := x.(type) {
+	case nil:
+		return true
+	case string:
+		return x == ""
+	case bool:
+		return !x
+	}
+	return false
+}
+
 // compare returns one message per released vector whose meaning the current file changes or drops.
 func compare(released, current []vector) []string {
 	var bad []string
 	for i, r := range released {
 		if i >= len(current) {
-			bad = append(bad, fmt.Sprintf("vector %d (%s %q) was removed", i, r.Kind, r.Input))
+			bad = append(bad, fmt.Sprintf("vector %d (%v %q) was removed", i, r["kind"], r["input"]))
 			continue
 		}
-		if c := current[i]; c != r {
-			bad = append(bad, fmt.Sprintf("vector %d (%s %q) changed meaning: was %+v, now %+v", i, r.Kind, r.Input, r, c))
+		rm, cm := meaning(r), meaning(current[i])
+		var keys []string
+		for k := range rm {
+			keys = append(keys, k)
+		}
+		for k := range cm {
+			if _, old := rm[k]; !old && !zero(cm[k]) {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			if !reflect.DeepEqual(rm[k], cm[k]) {
+				bad = append(bad, fmt.Sprintf("vector %d (%v %q): %s was %v, now %v", i, r["kind"], r["input"], k, rm[k], cm[k]))
+			}
 		}
 	}
 	return bad
