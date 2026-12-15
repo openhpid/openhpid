@@ -47,8 +47,9 @@ Fields:
   allocates names. Renames are covered under Resolution.
   - **Characters.** Each name in the path uses `[A-Za-z0-9._-]` and is not `.` or `..`. It may start
     with `~` and a letter, digit or `_` (sourcehut's `git.sr.ht/~user/repo`). On GitHub, GitLab and
-    Codeberg no name starts with `-` or `~` or ends in `.git` (in any case), and on GitLab none ends in
-    `.atom`: the forges reserve those. A stamping build refuses
+    Codeberg no name starts with `-` or `~` or ends in `.git` (in any case); on GitLab none ends in `.atom`,
+    and on Codeberg none in `.atom`, `.rss` or `.wiki`. The forges serve those names as feeds or as
+    aliases of the repository without the suffix. A stamping build refuses
     any other path before printing. `+` (Launchpad's `~user/+git/repo`) is refused: in a query a `+`
     reads as a space.
   - **Host.** A domain name, lowercase, with an optional port from 1 to 65535 written with no leading
@@ -85,7 +86,7 @@ the requirements on any build that stamps:
 - **Text.** `<forge path>[!<board>] <revision> <commit>`, usually on silkscreen, on one line where the
   board allows it (decision 14). The board follows the forge path with `!`, as in `.1P`:
   `github.com/example/hw!boards/controller B 1a2b3c4`. A word after a space is never a board: a reader
-  takes it as part of the revision (decision 16).
+  takes it as part of the revision, or refuses it if it holds `!` (decision 16).
   - A board too narrow for one line splits it into two runs, only between the forge path (with `!` and
     the board, if any) and the revision: `github.com/example/board` and `B 1a2b3c4`. Each run is whole on
     one line. The runs need not be next to each other or on the same side, and are read path run first.
@@ -110,8 +111,9 @@ the requirements on any build that stamps:
   The words are each project's own, so a reader cannot tell them apart from a revision (decision 16).
   A reader of a typed text block also drops a leading `https://` or `http://` and a trailing `/` or
   `.git` (in any case) from the repo path, and reads the commit in either case. It refuses a revision
-  word holding `!` or `+`, which the mapping to `-` would lose: a board printed after a space (`!b`), a
-  commit written the link's way (`B!1a2b3c4`), or `+dirty` away from the commit.
+  word that holds `!` or `+dirty` or starts with `+`, which the mapping to `-` would lose: a board
+  printed after a space (`!b`), a commit written the link's way (`B!1a2b3c4`), or `+dirty` away from the
+  commit. A `+` inside a revision (`B+`, `1.0.0+hw2`) maps to `-` like any other character.
 - **QR mark** (once v1 adds one, decision 3). The build generates it at export from the same commit as
   the text, and it is never committed to the board file. A board file cannot hold its own commit, so a
   mark committed with it names an earlier one, and every board ordered from it scans to a commit other
@@ -431,8 +433,9 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
 16. **Reading before v1.0.0** (#46): the text block prints the board with `!`, as in `.1P`; a word after a
     space is never a board. The host is lowercased and the path keeps its case. A path name may start
     with `~` and a letter, digit or `_`. A host is a domain name whose last label is not a number, with a
-    port from 1 to 65535 and no leading zero; on a known forge no name ends in `.git`, nor on GitLab in
-    `.atom`. A typed revision word holding `!` or `+` is refused. A placeholder, `UNSTAMPED` or a
+    port from 1 to 65535 and no leading zero; on a known forge no name ends in a suffix the forge reserves
+    (`.git`; GitLab `.atom`; Codeberg `.atom`, `.rss`, `.wiki`). A typed revision word that holds `!` or
+    `+dirty` or starts with `+` is refused. A placeholder, `UNSTAMPED` or a
     mistyped commit reads as part of the revision, with no commit; reversed split runs are refused. A
     reader may add warnings without changing meaning, and may accept typed text it refused before.
 

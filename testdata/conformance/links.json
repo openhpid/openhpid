@@ -1007,7 +1007,7 @@
       "input": "github.com/x/y B 5e6f708+dirty+dirty",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -1365,7 +1365,7 @@
       "input": "github.com/o/r B 1a2b3c4d+DİRTY",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3134,7 +3134,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3142,7 +3142,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3150,7 +3150,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3158,7 +3158,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3187,7 +3187,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3195,7 +3195,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3522,7 +3522,7 @@
       "kind": "text",
       "want": {
         "ok": false,
-        "error": "A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit."
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
       }
     },
     {
@@ -3887,6 +3887,96 @@
           "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
         },
         "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-1!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B+ 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "B-",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=B-!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r 1.0.0+hw2 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": true,
+        "host": "github.com",
+        "path": "o/r",
+        "board": "",
+        "revision": "1.0.0-hw2",
+        "commit": "1a2b3c4",
+        "dirty": false,
+        "redirect": "https://github.com/o/r/commit/1a2b3c4",
+        "links": {
+          "forge": "https://github.com/o/r/commit/1a2b3c4",
+          "repo": "https://github.com/o/r",
+          "swh": "",
+          "swh_search": "https://archive.softwareheritage.org/browse/search/?q=github.com%2Fo%2Fr"
+        },
+        "link": "https://id.openhpid.org/?.1P=github.com/o/r&.2P=1.0.0-hw2!1a2b3c4"
+      }
+    },
+    {
+      "input": "github.com/o/r B +x 1a2b3c4",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "github.com/o/r B 1a2b3c4+DIRTY+x",
+      "kind": "text",
+      "want": {
+        "ok": false,
+        "error": "A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.atom&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.atom\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.rss&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.rss\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o/r.WIKI&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o/r.WIKI\" is not a repository path on codeberg.org."
+      }
+    },
+    {
+      "input": "?.1P=codeberg.org/o.atom/r&.2P=B!1a2b3c4",
+      "kind": "query",
+      "want": {
+        "ok": false,
+        "error": "\"codeberg.org/o.atom/r\" is not a repository path on codeberg.org."
       }
     }
   ]

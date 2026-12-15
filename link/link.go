@@ -116,13 +116,24 @@ func splitLast(v string) (string, string) {
 
 func fail(msg string) Result { return Result{Error: msg} }
 
-// reserved reports a name a known forge reserves, so a link with it leads to no repository page: a name ending in
-// ".git" on any of them, in any case, and on GitLab one ending in ".atom", its feed route.
+// reservedSuffixes are the name endings a known forge serves as something other than a repository, in any case:
+// ".git" everywhere, GitLab's ".atom" feed, and Codeberg's ".atom" and ".rss" feeds and ".wiki", which it serves
+// as aliases of the repository without the suffix.
+var reservedSuffixes = map[string][]string{
+	"github.com":   {".git"},
+	"gitlab.com":   {".git", ".atom"},
+	"codeberg.org": {".git", ".atom", ".rss", ".wiki"},
+}
+
+// reserved reports whether a known forge's path holds a name the forge reserves, so a link with it does not name
+// one repository.
 func reserved(host string, parts []string) bool {
 	for _, p := range parts {
 		p = strings.ToLower(p)
-		if strings.HasSuffix(p, ".git") || (host == "gitlab.com" && strings.HasSuffix(p, ".atom")) {
-			return true
+		for _, suffix := range reservedSuffixes[host] {
+			if strings.HasSuffix(p, suffix) {
+				return true
+			}
 		}
 	}
 	return false
@@ -273,12 +284,13 @@ func ParseTextBlock(text string) Result {
 	if !r.OK {
 		return r
 	}
-	// A "!" or "+" in a revision word would be lost to the "-" mapping: a board printed after a space ("!b"), a
-	// commit written the link's way ("B!1a2b3c4"), or "+dirty" away from the commit. Refused, a later reader can
-	// still give them a reading; accepted, they would stay lossy (decision 16).
+	// The "-" mapping would lose a board printed after a space ("!b"), a commit written the link's way
+	// ("B!1a2b3c4") or "+dirty" away from the commit ("+dirty", "1a2b3c4+dirty" as a revision). Refused, a later
+	// reader can still give them a reading; accepted, they would stay lossy (decision 16). A "+" inside a
+	// revision ("B+", "1.0.0+hw2") is the project's own and maps to "-" as any other character does.
 	for _, w := range revWords {
-		if strings.ContainsAny(w, "!+") {
-			return fail("A revision word cannot hold '!' or '+': print the board right after the repository path, and +dirty right after the commit.")
+		if strings.Contains(w, "!") || strings.HasPrefix(w, "+") || strings.Contains(strings.ToLower(w), "+dirty") {
+			return fail("A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit.")
 		}
 	}
 	if hasCommit && dirty {
