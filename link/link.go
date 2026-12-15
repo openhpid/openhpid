@@ -99,6 +99,8 @@ var (
 	hostRE   = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
 	// A name may start with "~" and a letter, digit or "_", for sourcehut-style owners (~user).
 	segmentRE = regexp.MustCompile(`^(~[A-Za-z0-9_][A-Za-z0-9._-]*|[A-Za-z0-9._-]+)$`)
+	// A typed revision word that is a commit followed by "+": a garbled "+dirty" (decision 16).
+	garbledRE = regexp.MustCompile(`^[0-9a-f]{7,40}\+`)
 	// A host label a WHATWG URL parser reads as a number, which makes the host an IPv4 address.
 	numberRE = regexp.MustCompile(`^([0-9]+|0x[0-9a-f]*)$`)
 	folderRE = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
@@ -287,10 +289,13 @@ func ParseTextBlock(text string) Result {
 	// The "-" mapping would lose a board printed after a space ("!b"), a commit written the link's way
 	// ("B!1a2b3c4") or "+dirty" away from the commit ("+dirty", "1a2b3c4+dirty" as a revision). Refused, a later
 	// reader can still give them a reading; accepted, they would stay lossy (decision 16). A "+" inside a
-	// revision ("B+", "1.0.0+hw2") is the project's own and maps to "-" as any other character does.
+	// revision ("B+", "1.0.0+hw2") is the project's own and maps to "-" as any other character does; a commit
+	// followed by "+" ("1a2b3c4+dirt") is a garbled "+dirty" and refused. strings.ToLower, not jsLower, is
+	// deliberate: it lowers "İ" to "i", so "+DİRTY" is refused too, which is the safer reading.
 	for _, w := range revWords {
-		if strings.Contains(w, "!") || strings.HasPrefix(w, "+") || strings.Contains(strings.ToLower(w), "+dirty") {
-			return fail("A revision word cannot hold '!' or '+dirty', or start with '+': print the board right after the repository path, and +dirty right after the commit.")
+		lw := strings.ToLower(w)
+		if strings.Contains(w, "!") || strings.HasPrefix(w, "+") || strings.Contains(lw, "+dirty") || garbledRE.MatchString(lw) {
+			return fail("A revision word has a '!' or a stray '+': print the board right after the repository path, and +dirty right after the commit.")
 		}
 	}
 	if hasCommit && dirty {

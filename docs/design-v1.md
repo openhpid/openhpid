@@ -111,7 +111,8 @@ the requirements on any build that stamps:
   The words are each project's own, so a reader cannot tell them apart from a revision (decision 16).
   A reader of a typed text block also drops a leading `https://` or `http://` and a trailing `/` or
   `.git` (in any case) from the repo path, and reads the commit in either case. It refuses a revision
-  word that holds `!` or `+dirty` or starts with `+`, which the mapping to `-` would lose: a board
+  word that holds `!` or `+dirty`, starts with `+`, or is a commit followed by `+` (`1a2b3c4+dirt`), which
+  the mapping to `-` would lose: a board
   printed after a space (`!b`), a commit written the link's way (`B!1a2b3c4`), or `+dirty` away from the
   commit. A `+` inside a revision (`B+`, `1.0.0+hw2`) maps to `-` like any other character.
 - **QR mark** (once v1 adds one, decision 3). The build generates it at export from the same commit as
@@ -435,7 +436,7 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
     with `~` and a letter, digit or `_`. A host is a domain name whose last label is not a number, with a
     port from 1 to 65535 and no leading zero; on a known forge no name ends in a suffix the forge reserves
     (`.git`; GitLab `.atom`; Codeberg `.atom`, `.rss`, `.wiki`). A typed revision word that holds `!` or
-    `+dirty` or starts with `+` is refused. A placeholder, `UNSTAMPED` or a
+    `+dirty`, starts with `+`, or is a commit followed by `+` is refused. A placeholder, `UNSTAMPED` or a
     mistyped commit reads as part of the revision, with no commit; reversed split runs are refused. A
     reader may add warnings without changing meaning, and may accept typed text it refused before.
 
