@@ -56,9 +56,10 @@ type forge struct {
 	tree   func(p, c, dir string) string
 }
 
+// noDash reports that no segment starts with "-" or "~": no repository name on the known forges does.
 func noDash(segs []string) bool {
 	for _, s := range segs {
-		if strings.HasPrefix(s, "-") {
+		if strings.HasPrefix(s, "-") || strings.HasPrefix(s, "~") {
 			return false
 		}
 	}
@@ -95,7 +96,8 @@ var forges = map[string]forge{
 var (
 	commitRE  = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
 	hostRE    = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
-	segmentRE = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+	segmentRE = regexp.MustCompile(`^~?[A-Za-z0-9._-]+$`) // a leading "~" for sourcehut-style owners (~user)
+	folderRE  = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 	fieldRE   = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 	unsafeRE  = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 )
@@ -114,7 +116,7 @@ func fail(msg string) Result { return Result{Error: msg} }
 // by "/", with none empty, "." or "..", so it cannot leave the repository or name the root.
 func folderOK(b string) bool {
 	for _, s := range strings.Split(b, "/") {
-		if !segmentRE.MatchString(s) || s == "." || s == ".." {
+		if !folderRE.MatchString(s) || s == "." || s == ".." {
 			return false
 		}
 	}
@@ -170,11 +172,11 @@ func ParseFields(p1, p2 string) Result {
 		return fail(`"` + shown + `" is not a forge host name.`)
 	}
 	if len(parts) < 2 {
-		return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'.")
+		return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only to start a name.")
 	}
 	for _, s := range parts {
 		if !segmentRE.MatchString(s) || s == "." || s == ".." {
-			return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-'.")
+			return fail("The repository path must be host/owner/repo, with letters, digits, '.', '_' or '-', and '~' only to start a name.")
 		}
 	}
 	path := strings.Join(parts, "/")

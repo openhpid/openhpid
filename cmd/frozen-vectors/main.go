@@ -1,7 +1,7 @@
 // Command frozen-vectors checks that the conformance vectors keep every released vector's meaning
 // (docs/design-v1.md, "Stability"). The released file's vectors must be the first vectors of the current file, in
 // order. In each, every key must keep its value, except the ones that may follow a forge or be reworded: the
-// redirect, the links, the canonical link and the error text. A key the current file adds to a released vector
+// redirect, the links, the canonical link, the error text and any warning. A key the current file adds to a released vector
 // must hold a zero value (empty, false or null), so an old link gains no new meaning. A query with no .1P has no v1
 // meaning, so its result may change; it keeps its place, kind and input. New vectors go after them.
 //
@@ -18,7 +18,7 @@ import (
 )
 
 // mayChange are the keys of a vector's "want" that are not part of its meaning.
-var mayChange = map[string]bool{"redirect": true, "links": true, "link": true, "error": true}
+var mayChange = map[string]bool{"redirect": true, "links": true, "link": true, "error": true, "warning": true}
 
 type vector map[string]any
 

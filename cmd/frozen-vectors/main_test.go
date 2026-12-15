@@ -48,6 +48,7 @@ func TestCompare(t *testing.T) {
 		{"appended", []vector{a, b, vec("query", "?.1P=github.com/o/c", true, "C")}, false},
 		{"redirect, error and links reworded", []vector{with(a, "redirect", "https://x"), with(with(b, "error", "no"), "links", "y")}, false},
 		{"new key with a zero value", []vector{with(a, "serial", ""), b}, false},
+		{"warning added", []vector{with(a, "warning", "the commit looks mistyped"), b}, false},
 		{"removed", []vector{a}, true},
 		{"reordered", []vector{b, a}, true},
 		{"inserted before", []vector{vec("query", "?.1P=github.com/o/z", true, "Z"), a, b}, true},
