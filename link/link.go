@@ -13,6 +13,7 @@ package link
 import (
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -94,12 +95,15 @@ var forges = map[string]forge{
 }
 
 var (
-	commitRE  = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
-	hostRE    = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
-	segmentRE = regexp.MustCompile(`^~?[A-Za-z0-9._-]+$`) // a leading "~" for sourcehut-style owners (~user)
-	folderRE  = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
-	fieldRE   = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
-	unsafeRE  = regexp.MustCompile(`[^A-Za-z0-9._-]`)
+	commitRE = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+	hostRE   = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$`)
+	// A name may start with "~" and a letter, digit or "_", for sourcehut- and Launchpad-style owners (~user).
+	segmentRE = regexp.MustCompile(`^(~[A-Za-z0-9_][A-Za-z0-9._-]*|[A-Za-z0-9._-]+)$`)
+	// A host label a WHATWG URL parser reads as a number, which makes the host an IPv4 address.
+	numberRE = regexp.MustCompile(`^([0-9]+|0x[0-9a-f]*)$`)
+	folderRE = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+	fieldRE  = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+	unsafeRE = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 )
 
 func splitLast(v string) (string, string) {
@@ -111,6 +115,19 @@ func splitLast(v string) (string, string) {
 }
 
 func fail(msg string) Result { return Result{Error: msg} }
+
+// hostOK refuses a host a browser would not read as the same domain name: one whose last label is a number (a
+// browser reads "0x7f.1" as 127.0.0.1, so the page would show one host and link another), and a port outside
+// 1 to 65535, which makes no valid URL. hostRE has already checked the characters.
+func hostOK(h string) bool {
+	name, port, hasPort := strings.Cut(h, ":")
+	if hasPort {
+		if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
+			return false
+		}
+	}
+	return !numberRE.MatchString(name[strings.LastIndex(name, ".")+1:])
+}
 
 // folderOK reports whether b is a folder in a repository, relative to its root: names from [A-Za-z0-9._-] joined
 // by "/", with none empty, "." or "..", so it cannot leave the repository or name the root.
@@ -164,7 +181,7 @@ func ParseFields(p1, p2 string) Result {
 	host := jsLower(parts[0])
 	isASCII := !strings.ContainsFunc(parts[0], func(c rune) bool { return c >= utf8.RuneSelf })
 	parts = parts[1:]
-	if !isASCII || !hostRE.MatchString(host) {
+	if !isASCII || !hostRE.MatchString(host) || !hostOK(host) {
 		shown := repo
 		if len(parts) > 0 {
 			shown = host
@@ -180,7 +197,8 @@ func ParseFields(p1, p2 string) Result {
 		}
 	}
 	path := strings.Join(parts, "/")
-	if f, known := forges[host]; known && !f.shape(parts) {
+	// A stamping build never writes ".git" on a known forge, and its commit and folder pages do not take it.
+	if f, known := forges[host]; known && (!f.shape(parts) || strings.HasSuffix(strings.ToLower(parts[len(parts)-1]), ".git")) {
 		return fail(`"` + host + "/" + path + `" is not a repository path on ` + host + ".")
 	}
 	if board != "" && !folderOK(board) {
@@ -196,10 +214,11 @@ func ParseFields(p1, p2 string) Result {
 	return Result{OK: true, Host: host, Path: path, Board: board, Revision: revision, Commit: commit}
 }
 
-// ParseTextBlock parses the text block printed on a board: "<forge path>[ <board>] <revision...> <commit>[+dirty]",
-// e.g. "github.com/example/board B 1a2b3c4". The first word is the path. The last word is the commit only when a
-// revision comes before it, so "path 20261213" is a revision. A board is not told apart from a multi-word
-// revision, so it is folded into the revision. "+dirty" marks a build from uncommitted changes.
+// ParseTextBlock parses the text block printed on a board: "<forge path>[!<board>] <revision...> <commit>[+dirty]",
+// e.g. "github.com/example/board B 1a2b3c4" or "github.com/example/hw!boards/controller B 1a2b3c4". The first word
+// is the path, with the board after "!". The last word is the commit only when a revision comes before it, so
+// "path 20261213" is a revision. Every other word is part of the revision, a word that names a folder included
+// (decision 16). "+dirty" marks a build from uncommitted changes.
 func ParseTextBlock(text string) Result {
 	words := strings.FieldsFunc(text, isSpace)
 	if len(words) == 0 {

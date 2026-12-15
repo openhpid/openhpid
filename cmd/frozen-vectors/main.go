@@ -2,8 +2,9 @@
 // (docs/design-v1.md, "Stability"). The released file's vectors must be the first vectors of the current file, in
 // order. In each, every key must keep its value, except the ones that may follow a forge or be reworded: the
 // redirect, the links, the canonical link, the error text and any warning. A key the current file adds to a released vector
-// must hold a zero value (empty, false or null), so an old link gains no new meaning. A query with no .1P has no v1
-// meaning, so its result may change; it keeps its place, kind and input. New vectors go after them.
+// must hold a zero value (empty, false or null), so an old link gains no new meaning. Two kinds of vector may change
+// their result and keep only their place, kind and input: a query with no .1P, which has no v1 meaning, and a typed
+// text the reader refused, which a later reader may accept. New vectors go after them.
 //
 //	go run ./cmd/frozen-vectors <released links.json> <current links.json>
 package main
@@ -51,15 +52,23 @@ func noRepo(v vector) bool {
 	return true
 }
 
-// meaning is a vector with "want" reduced to the keys that are its meaning.
-func meaning(v vector) map[string]any {
+// refusedText reports whether v is a typed text block that the reader refuses. A typed text box may become more
+// lenient later; what it accepts stays fixed (docs/design-v1.md, "Stability").
+func refusedText(v vector) bool {
+	w, ok := v["want"].(map[string]any)
+	return v["kind"] == "text" && ok && w["ok"] == false
+}
+
+// meaning is a vector with "want" reduced to the keys that are its meaning, or with no "want" at all when the
+// released vector's result may change (free).
+func meaning(v vector, free bool) map[string]any {
 	m := map[string]any{}
 	for k, x := range v {
 		if k != "want" {
 			m[k] = x
 		}
 	}
-	if noRepo(v) {
+	if free {
 		return m
 	}
 	if w, ok := v["want"].(map[string]any); ok {
@@ -94,7 +103,8 @@ func compare(released, current []vector) []string {
 			bad = append(bad, fmt.Sprintf("vector %d (%v %q) was removed", i, r["kind"], r["input"]))
 			continue
 		}
-		rm, cm := meaning(r), meaning(current[i])
+		free := noRepo(r) || refusedText(r)
+		rm, cm := meaning(r, free), meaning(current[i], free)
 		var keys []string
 		for k := range rm {
 			keys = append(keys, k)
