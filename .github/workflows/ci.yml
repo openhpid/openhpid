@@ -2,12 +2,12 @@ name: CI
 
 # Tests the OpenHPID Go code and the resolver's WebAssembly build on pull requests and pushes to main. The three sites
 # (openhpid.org, docs.openhpid.org, id.openhpid.org) are built and deployed by Cloudflare Pages, not here.
+# It runs on every pull request, with no paths filter, so the test check can be required on main: a required check
+# that a filter skips stays pending and blocks the merge.
 on:
   push:
     branches: [main]
-    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", "scripts/**", ".github/workflows/ci.yml"]
   pull_request:
-    paths: ["go.mod", "go.sum", "justfile", "link/**", "mark/**", "cmd/**", "web/**", "theme/**", "testdata/**", "resolver/**", "scripts/**", ".github/workflows/ci.yml"]
   workflow_dispatch:
 
 permissions:
