@@ -379,8 +379,8 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
 2. **Naming:** the forge path, with no registry. Refined by 9.
 3. **QR code:** v1.0.0 stamps the text block. The QR mark is specified ("The QR mark"), and boards carry it
    once its items under "Still open" are settled, starting with the module size, error correction and polarity
-   a test coupon measures. It first waited for the resolver to serve pages, so no board carries a link that
-   leads nowhere; the resolver serves them by v1.0.0 (changed 2026-12-28).
+   a test coupon measures (changed 2026-12-28). It first waited for the resolver to serve pages, so no board
+   carries a link that leads nowhere; the resolver serves them by v1.0.0.
    - It is an IEC 61406-2 type-level link with the bevelled frame ("The QR mark").
    - It is the same on every board, so it can be silkscreen. Its size follows from the module size a fab
      holds, which is to be measured.

@@ -41,9 +41,8 @@ Updated in one pull request before the tag:
 
 Not edited per release, because they name `v1.0.0` as a fixed point or read the tags themselves:
 
-- `docs/design-v1.md`: "Stability", decisions 15 and 16, and the SHA-256 item under "Still open";
-- `docs/design-v1.md`, decision 3, which names v1.0.0 as the release that stamps only the text block; it is
-  edited when boards get the QR mark;
+- `docs/design-v1.md`: "Stability", decisions 15 and 16, the SHA-256 item under "Still open", and decision 3,
+  which names v1.0.0 as the release that stamps only the text block (edited when boards get the QR mark);
 - the comment on the frozen check in `.github/workflows/ci.yml`;
 - `resolver/README.md`, on the vectors being append-only from `v1.0.0`;
 - `scripts/check-frozen-vectors.sh`, which reads every tag matching `^v[1-9][0-9]*\.[0-9]+\.[0-9]+$`;
@@ -64,9 +63,9 @@ Before the tag:
    the commit to be tagged, with conclusion `success`.
 4. The `release tags` ruleset is in force. Find its id with
    `gh api repos/openhpid/openhpid/rulesets --jq '.[] | select(.name=="release tags") | .id'`, then
-   `gh api repos/openhpid/openhpid/rulesets/<id> --jq '{target,enforcement,include:.conditions.ref_name.include,rules:[.rules[].type],bypass:.bypass_actors}'`
-   prints `target` `tag`, `enforcement` `active`, `include` `["refs/tags/v*"]`, the rules `deletion`, `update`
-   and `non_fast_forward`, and an empty `bypass`.
+   `gh api repos/openhpid/openhpid/rulesets/<id> --jq '{target,enforcement,include:.conditions.ref_name.include,rules:([.rules[].type]|sort),bypass:.bypass_actors}'`
+   prints
+   `{"bypass":[],"enforcement":"active","include":["refs/tags/v*"],"rules":["deletion","non_fast_forward","update"],"target":"tag"}`.
 5. Zenodo's GitHub integration is on for `openhpid/openhpid`. Zenodo archives only releases published after it
    is switched on.
 
