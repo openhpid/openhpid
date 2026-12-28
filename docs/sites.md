@@ -22,6 +22,10 @@ How the three sites are built and served, and the decisions behind them. Decided
 - **History.** id.openhpid.org was served by GitHub Pages until 2026-12-13, then moved to Cloudflare Pages. The
   repository's GitHub Pages site is turned off. `openhpid.org` stays verified on the GitHub org, so nobody else can
   claim one of its subdomains there.
+- **The verification record stays.** GitHub keeps the domain verified only while the TXT record
+  `_github-pages-challenge-openhpid` is in DNS, and checks it again from time to time. The record went missing after
+  the move: GitHub warned on 2026-12-21, and I added it back and re-verified on 2026-12-28. No record points at GitHub
+  today; if one ever does, verification is what stops a stranger's Pages site from serving it.
 
 ## The domain
 
