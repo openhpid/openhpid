@@ -13,7 +13,7 @@ The **Open Hardware Provenance Identifier** (OpenHPID) is a mark on an open-hard
 - `theme/`: the stylesheet, logo and `security.txt` shared by the three sites.
 - `web/`: the openhpid.org page (`just web`).
 - `site-docs/`: docs.openhpid.org, a Hugo site that renders the spec from `docs/` (`just docs`).
-- `mark/`: the QR mark: mask-selecting QR encoding and the IEC 61406-2 bevelled frame, shared by the tools below.
+- `internal/mark/`: the QR mark: mask-selecting QR encoding and the IEC 61406-2 bevelled frame, shared by the tools below.
 - `cmd/mark/`: writes the mark for a link as SVG (`go run ./cmd/mark '<link>'`).
 - `cmd/coupon/`: writes Gerber files for a QR test coupon (`just coupon`), to measure which module size and
   polarity a fab's silkscreen holds.

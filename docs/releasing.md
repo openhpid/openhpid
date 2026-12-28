@@ -12,9 +12,10 @@ One tag, `vMAJOR.MINOR.PATCH`, versions three things at once:
 - **The conformance vectors** (`testdata/conformance/links.json`). Every release tag merged into a commit freezes
   its vectors there: `scripts/check-frozen-vectors.sh` runs in CI and in `just test`.
 - **The Go module** `github.com/openhpid/openhpid`, because `go.mod` is at the repository root. Within v1 the
-  exported API of `link` and `mark` stays compatible: a release may add a function, type or field, never remove
-  one, change a signature, or change what a field means (error text and redirects follow "Stability"). A break
-  would need the module path `/v2` and tag `v2.0.0`, which readers would take for spec v2.
+  exported API of `link` stays compatible: a release may add a function, type or field, never remove one, change
+  a signature, or change what a field means (error text and redirects follow "Stability"). A break would need
+  the module path `/v2` and tag `v2.0.0`, which readers would take for spec v2. `internal/mark` is outside that
+  promise, since Go lets no other module import it; it can be made public in a minor release.
 
 Which number moves:
 

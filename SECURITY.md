@@ -10,7 +10,7 @@ In scope:
 - **The link format and the `link` package**: input that parses to a different design than it names.
 - **The three sites and the domain**: their headers, hosting and DNS, and anything that would let someone else serve
   `openhpid.org` or a subdomain.
-- **The QR mark tools** (`mark`, `cmd/mark`): a mark that encodes something other than the link given.
+- **The QR mark tools** (`internal/mark`, `cmd/mark`): a mark that encodes something other than the link given.
 
 A printed link names `id.openhpid.org`, so a problem with the domain or the resolver reaches every board that carries
 one. Each site serves `/.well-known/security.txt` pointing here.
