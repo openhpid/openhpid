@@ -6,14 +6,15 @@ How a release is tagged and published, and every place that names the version. W
 
 One tag, `vMAJOR.MINOR.PATCH`, versions three things at once:
 
-- **The spec** (`docs/design-v1.md`). From `v1.0.0`, what a link and a typed text block mean is fixed
-  ("Stability", decision 15). A later link format is a new parameter, so it arrives in a v1 release, not in v2.
+- **The spec** (`docs/design-v1.md`). From `v1.0.0`, what a reader makes of a link with a `.1P`, and of a typed
+  text block it accepts, is fixed ("Stability", decision 15). A later link format is a new parameter, so it
+  arrives in a v1 release, not in v2.
 - **The conformance vectors** (`testdata/conformance/links.json`). Every release tag merged into a commit freezes
   its vectors there: `scripts/check-frozen-vectors.sh` runs in CI and in `just test`.
 - **The Go module** `github.com/openhpid/openhpid`, because `go.mod` is at the repository root. Within v1 the
   exported API of `link` and `mark` stays compatible: a release may add a function, type or field, never remove
-  one or change a signature or what a field holds. A break would need the module path `/v2` and tag `v2.0.0`,
-  which readers would take for spec v2.
+  one, change a signature, or change what a field means (error text and redirects follow "Stability"). A break
+  would need the module path `/v2` and tag `v2.0.0`, which readers would take for spec v2.
 
 Which number moves:
 
@@ -35,9 +36,10 @@ Updated in one pull request before the tag:
 | `site-docs/content/_index.md` | The spec's bullet on docs.openhpid.org |
 | `CITATION.cff` | `version` and `date-released`; Zenodo reads it for the DOI record |
 
-Not edited per release:
+Not edited per release, because they name `v1.0.0` as a fixed point or read the tags themselves:
 
-- `docs/design-v1.md`, "Stability" and decision 15, which name `v1.0.0` as the release the freeze starts from;
+- `docs/design-v1.md`: "Stability", decisions 15 and 16, and the SHA-256 item under "Still open";
+- `resolver/README.md`, on the vectors being append-only from `v1.0.0`;
 - `scripts/check-frozen-vectors.sh`, which reads every tag matching `^v[1-9][0-9]*\.[0-9]+\.[0-9]+$`;
 - `go.mod`, which holds no version: the tag is the module version.
 
@@ -51,17 +53,23 @@ Before the tag:
 1. Everything meant for the release is merged to `main`.
 2. One pull request updates every row of "Where the version appears", with the release date. `just check` and
    `just test` pass.
-3. After the merge, CI on `main` is green for the merge commit: the run's `headSha` is the commit to be tagged.
+3. After the merge, CI on `main` is green for the merge commit: the `headSha` of
+   `gh run list --repo openhpid/openhpid --branch main --workflow CI --limit 1 --json headSha,conclusion` is
+   the commit to be tagged, with conclusion `success`.
+4. `gh api repos/openhpid/openhpid/rulesets` lists the `release tags` ruleset on `refs/tags/v*`.
+5. Zenodo's GitHub integration is on for `openhpid/openhpid`. Zenodo archives only releases published after it
+   is switched on.
 
-The tag, from an up-to-date `main`:
+The tag, from an up-to-date `main`. The frozen check runs against the local tag before it is pushed, because a
+pushed tag cannot be moved or deleted:
 
 ```sh
 git switch main
 git pull --ff-only
 git log -1 --oneline   # the release-prep merge
 git tag -a vX.Y.Z -m "OpenHPID vX.Y.Z"
+sh scripts/check-frozen-vectors.sh   # reports "against vX.Y.Z"
 git push origin vX.Y.Z
-sh scripts/check-frozen-vectors.sh   # now reports "against vX.Y.Z"
 ```
 
 The release:
@@ -80,12 +88,12 @@ After the release:
    `CITATION.cff` and the README.
 2. **Software Heritage:** ask it to save `https://github.com/openhpid/openhpid`
    (<https://archive.softwareheritage.org/save/>), then check that the tagged commit is archived.
-3. **Adopters** listed in `docs/adopters/` hear of the release on their own trackers.
+3. **Adopters:** I tell each project in `docs/adopters/` on its own tracker.
 
 ## Rules
 
-- A release tag is never moved or deleted. A ruleset on `refs/tags/v*` refuses both. The frozen check reads the
-  tag, and the Go checksum database keeps the first content it sees for a version, so a moved tag breaks
-  `go get` for everyone.
+- A release tag is never moved or deleted. The `release tags` ruleset on `refs/tags/v*` refuses both, with no
+  bypass. The frozen check reads the tag, and the Go module proxy and checksum database keep the first content
+  they see for a version: a moved tag is never served, and fails verification for anyone fetching it directly.
 - Releases are tagged on `main` only ("Stability").
 - A mistake in a release is fixed in the next patch release, never by retagging.

@@ -4,7 +4,7 @@ The **Open Hardware Provenance Identifier** (OpenHPID) is a mark on an open-hard
 
 ## Layout
 
-- `docs/`: the design (`design-v1.md`), notes from projects that implement it (`adopters/`), and how the sites are
+- `docs/`: the design (`design-v1.md`), notes from projects that implement it (`adopters/`), how the sites are
   built and served (`sites.md`), and how a release is made and where it names the version (`releasing.md`).
 - `link/`: the Go reference implementation of OpenHPID links. Parsing, checks and building in one package.
 - `testdata/conformance/`: cases any implementation must reproduce.

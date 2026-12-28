@@ -1,9 +1,9 @@
 # OpenHPID v1: design notes
 
-Status: v1.0.0, released 2026-12-28. From this release, what a link and a typed text block mean is fixed
-("Stability", decision 15). The QR mark's module size, error correction and polarity are still to be measured
-on a fabricated test coupon ("The QR mark"), and the items under "Still open" may add to v1 without changing
-what a link means. It supersedes the token design in `spec-notes.md` at the repo root,
+Status: v1.0.0, released 2026-12-28. From this release, what a reader makes of a link with a `.1P`, and of a
+typed text block it accepts, is fixed ("Stability", decision 15). The QR mark's module size, error correction
+and polarity are still to be measured on a fabricated test coupon ("The QR mark"), and the items under "Still
+open" may add to v1 without changing what a link means. It supersedes the token design in `spec-notes.md` at the repo root,
 which stays as the record of the first idea. How individual projects implement it is in `docs/adopters/` in the
 repository.
 
