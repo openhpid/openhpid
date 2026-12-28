@@ -15,7 +15,8 @@ One tag, `vMAJOR.MINOR.PATCH`, versions three things at once:
   exported API of `link` stays compatible: a release may add a function, type or field, never remove one, change
   a signature, or change what a field means (error text and redirects follow "Stability"). A break would need
   the module path `/v2` and tag `v2.0.0`, which readers would take for spec v2. `internal/mark` is outside that
-  promise, since Go lets no other module import it; it can be made public in a minor release.
+  promise, since Go refuses imports of it from outside `github.com/openhpid/openhpid/...`; it can be made public
+  in a minor release.
 
 Which number moves:
 
@@ -24,7 +25,8 @@ Which number moves:
 - **Minor:** a new parameter, a typed text the reader newly accepts, a new forge, new Go API.
 - **Major:** none planned.
 
-Pre-releases are `vX.Y.Z-rc.N`. The frozen check ignores them, and `go get` at `@latest` prefers any release to them.
+Pre-releases are `vX.Y.Z-rc.N`. The frozen check ignores them, and `go get` at `@latest` prefers any release to
+them.
 
 ## Where the version appears
 
@@ -40,6 +42,9 @@ Updated in one pull request before the tag:
 Not edited per release, because they name `v1.0.0` as a fixed point or read the tags themselves:
 
 - `docs/design-v1.md`: "Stability", decisions 15 and 16, and the SHA-256 item under "Still open";
+- `docs/design-v1.md`, decision 3, which names v1.0.0 as the release that stamps only the text block; it is
+  edited when boards get the QR mark;
+- the comment on the frozen check in `.github/workflows/ci.yml`;
 - `resolver/README.md`, on the vectors being append-only from `v1.0.0`;
 - `scripts/check-frozen-vectors.sh`, which reads every tag matching `^v[1-9][0-9]*\.[0-9]+\.[0-9]+$`;
 - `go.mod`, which holds no version: the tag is the module version.
@@ -57,7 +62,11 @@ Before the tag:
 3. After the merge, CI on `main` is green for the merge commit: the `headSha` of
    `gh run list --repo openhpid/openhpid --branch main --workflow CI --limit 1 --json headSha,conclusion` is
    the commit to be tagged, with conclusion `success`.
-4. `gh api repos/openhpid/openhpid/rulesets` lists the `release tags` ruleset on `refs/tags/v*`.
+4. The `release tags` ruleset is in force. Find its id with
+   `gh api repos/openhpid/openhpid/rulesets --jq '.[] | select(.name=="release tags") | .id'`, then
+   `gh api repos/openhpid/openhpid/rulesets/<id> --jq '{target,enforcement,include:.conditions.ref_name.include,rules:[.rules[].type],bypass:.bypass_actors}'`
+   prints `target` `tag`, `enforcement` `active`, `include` `["refs/tags/v*"]`, the rules `deletion`, `update`
+   and `non_fast_forward`, and an empty `bypass`.
 5. Zenodo's GitHub integration is on for `openhpid/openhpid`. Zenodo archives only releases published after it
    is switched on.
 
