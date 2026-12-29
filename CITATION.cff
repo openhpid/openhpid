@@ -9,6 +9,7 @@ abstract: >-
 authors:
   - family-names: Brooks
     given-names: Cameron
+    orcid: "https://orcid.org/0000-0002-1275-3267"
 version: 1.0.0
 date-released: "2026-12-28"
 license:
