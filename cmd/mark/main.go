@@ -20,8 +20,8 @@ import (
 
 	"rsc.io/qr/coding"
 
+	"github.com/openhpid/openhpid/internal/mark"
 	"github.com/openhpid/openhpid/link"
-	"github.com/openhpid/openhpid/mark"
 )
 
 func main() {

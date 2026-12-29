@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/openhpid/openhpid/internal/mark"
 	"github.com/openhpid/openhpid/link"
-	"github.com/openhpid/openhpid/mark"
 	"rsc.io/qr/coding"
 )
 

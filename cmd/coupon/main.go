@@ -23,8 +23,8 @@ import (
 
 	"rsc.io/qr/coding"
 
+	"github.com/openhpid/openhpid/internal/mark"
 	"github.com/openhpid/openhpid/link"
-	"github.com/openhpid/openhpid/mark"
 )
 
 // The example design from docs/design-v1.md, with the full commit the QR code carries (decision 12).

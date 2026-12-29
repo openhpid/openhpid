@@ -1,8 +1,11 @@
 # OpenHPID v1: design notes
 
-Status: working draft, 2026-12-13. It supersedes the token design in `spec-notes.md` at the repo root,
-which stays as the record of the first idea. How individual projects implement it is in `docs/adopters/` in the
-repository.
+Status: v1.0.0, released 2026-12-28. From this release, what a reader makes of a link with a `.1P`, and of a
+typed text block it accepts, is fixed ("Stability", decision 15). The QR mark's module size, error correction
+and polarity are still to be measured on a fabricated test coupon ("The QR mark"), and the items under "Still
+open" may add to v1 without changing what a link means. It supersedes the token design in `spec-notes.md` at
+the repo root, which stays as the record of the first idea. How individual projects implement it is in
+`docs/adopters/` in the repository.
 
 ## Goal
 
@@ -115,10 +118,10 @@ the requirements on any build that stamps:
   the mapping to `-` would lose: a board
   printed after a space (`!b`), a commit written the link's way (`B!1a2b3c4`), or `+dirty` away from the
   commit. A `+` inside a revision (`B+`, `1.0.0+hw2`) maps to `-` like any other character.
-- **QR mark** (once v1 adds one, decision 3). The build generates it at export from the same commit as
-  the text, and it is never committed to the board file. A board file cannot hold its own commit, so a
-  mark committed with it names an earlier one, and every board ordered from it scans to a commit other
-  than the one ordered.
+- **QR mark** (decision 3: specified, and on boards once its open items are settled). The build generates
+  it at export from the same commit as the text, and it is never committed to the board file. A board file
+  cannot hold its own commit, so a mark committed with it names an earlier one, and every board ordered from
+  it scans to a commit other than the one ordered.
   - Only a build whose stamp has a commit with no `+dirty` gets a mark. The link has no field for
     `+dirty`, so a changed tree would read as the clean commit; a link with no commit reads as a
     revision, so a placeholder would read as one.
@@ -142,8 +145,8 @@ the requirements on any build that stamps:
 
 ## Resolution
 
-Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix once v1 adds one (decision
-3). Until then the text block is typed into the resolver.
+Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix (decision 3). Until boards carry
+the QR mark, the text block is typed into the resolver.
 
 - **Host.** `openhpid.org`, registered 2026-12-10 through Cloudflare. Printed links will use a
   subdomain such as `id.openhpid.org`.
@@ -192,7 +195,7 @@ Following IEC 61406, the identifier becomes a URL in a QR code or Data Matrix on
   - Because it reads only the parameters, a printed link keeps working if the hosting behind
     `id.openhpid.org` changes.
 - **Stability (decision 15).** The link carries no version, so its meaning is fixed from the release
-  tagged `v1.0.0` on. Until then, the format can still change, as decision 13 and the board's folder
+  tagged `v1.0.0` (2026-12-28) on. Before it, the format changed, as decision 13 and the board's folder
   did.
   - A link with an empty path and a `.1P`, or a typed text block, that a v1.0.0 reader accepts gives the
     same host, repo path, board, revision, commit and dirty mark in every later reader. A link it refuses
@@ -374,8 +377,10 @@ Recorded 2026-12-10 (1 to 4), 2026-12-11 (5 to 12), 2026-12-12 (13), 2026-12-14 
 
 1. **Host:** `openhpid.org`, with printed links on a subdomain such as `id.openhpid.org`.
 2. **Naming:** the forge path, with no registry. Refined by 9.
-3. **QR code:** v1 stamps the text block only. The QR code follows once the resolver serves pages, so no
-   board carries a link that leads nowhere.
+3. **QR code:** v1.0.0 stamps the text block. The QR mark is specified ("The QR mark"), and boards carry it
+   once its items under "Still open" are settled, starting with the module size, error correction and polarity
+   a test coupon measures (changed 2026-12-28). It first waited for the resolver to serve pages, so no board
+   carries a link that leads nowhere; the resolver serves them by v1.0.0.
    - It is an IEC 61406-2 type-level link with the bevelled frame ("The QR mark").
    - It is the same on every board, so it can be silkscreen. Its size follows from the module size a fab
      holds, which is to be measured.

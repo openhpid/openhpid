@@ -18,7 +18,7 @@ enableRobotsTXT = false
   source = "content"
   target = "content"
 
-# The draft spec, read from the repo's docs/ at this commit. docs/adopters/ is not published: the site names no
+# The spec, read from the repo's docs/ at this commit. docs/adopters/ is not published: the site names no
 # adopter.
 [[module.mounts]]
   source = "../docs/design-v1.md"

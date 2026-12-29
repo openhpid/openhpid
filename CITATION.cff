@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use OpenHPID, please cite it as below."
+type: software
+title: "OpenHPID: Open Hardware Provenance Identifier"
+abstract: >-
+  A mark on an open-hardware board that leads to the exact design it was made from: the repository and commit,
+  the fabrication outputs and the BOM. Version 1 specifies the design identity, the printed text stamp, the
+  link and its resolution, with conformance vectors and a Go reference implementation.
+authors:
+  - family-names: Brooks
+    given-names: Cameron
+    orcid: "https://orcid.org/0000-0002-1275-3267"
+version: 1.0.0
+date-released: "2026-12-28"
+license:
+  - CC-BY-4.0
+  - MIT
+repository-code: "https://github.com/openhpid/openhpid"
+url: "https://openhpid.org"
+keywords:
+  - open hardware
+  - provenance
+  - PCB
+  - IEC 61406
+  - identification link

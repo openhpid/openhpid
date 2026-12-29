@@ -3,7 +3,7 @@ package main
 import (
 	"rsc.io/qr/coding"
 
-	"github.com/openhpid/openhpid/mark"
+	"github.com/openhpid/openhpid/internal/mark"
 )
 
 // drawMark draws a code with its frame on the silkscreen. (ox, oy) is the board position of the code's top-left
